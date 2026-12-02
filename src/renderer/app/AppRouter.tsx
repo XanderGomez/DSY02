@@ -2,37 +2,36 @@ import { useEffect, useState, type ReactNode } from 'react';
 import CustomerSearch from '../features/customers/CustomerSearch';
 import AppHeader from '../components/AppHeader';
 import CustomerAccount from '../features/customers/CustomerAccount';
-import Login from '../features/session/Login';
 import TransactionHistory from '../features/transactions/TransactionHistory';
 import ManagerAnalytics from '../features/manager/ManagerAnalytics';
 import ManagerPage from '../features/manager/ManagerPage';
 import TradeInPage from '../features/trades/TradeInPage';
 import TradeOutPage from '../features/trades/TradeOutPage';
-import StoreSelection from '../features/session/StoreSelection';
 import { backDestination, parseRoute, routePath, type Route } from './routes';
-import type { Employee, StoreDirectory, StoreLocation } from '../../shared/contracts/staff';
+import type { Employee, StoreLocation } from '../../shared/contracts/staff';
 
-import type { CreditSession, TradeFields, TradeRequest } from '../../shared/contracts/credit';
+import type { CreditSession, CreditSnapshot, TradeFields, TradeRequest } from '../../shared/contracts/credit';
 import { toDisplayTrade } from '../features/transactions/transactions';
 
-export default function AppRouter({ credit, directory }: { credit: CreditSession; directory: StoreDirectory }) {
+type RouterProps = {
+  store: StoreLocation;
+  credit: CreditSession;
+  employee: Employee;
+  snapshot: CreditSnapshot;
+  logout: () => void;
+};
+
+export default function AppRouter({ store, credit, employee, snapshot, logout }: RouterProps) {
   const [hash, setHash] = useState(() => window.location.hash);
-  const [store, setStore] = useState<StoreLocation | null>(null);
-  const [employee, setEmployee] = useState<Employee | null>(null);
-  const [{ customers, transactions }, setSnapshot] = useState(() => credit.snapshot());
+  const { customers, transactions } = snapshot;
   const trades = transactions.map(toDisplayTrade);
   const [query, setQuery] = useState('');
   const requestedRoute = parseRoute(hash);
   const selectedCustomer = requestedRoute && 'customerId' in requestedRoute
     ? customers.find(({ id }) => id === requestedRoute.customerId)
     : undefined;
-  const route: Route = !store
-    ? { page: 'store' }
-    : !employee
-      ? { page: 'login' }
-      : !requestedRoute || requestedRoute.page === 'login' || requestedRoute.page === 'store' || ('customerId' in requestedRoute && !selectedCustomer)
-        ? { page: 'search' }
-        : requestedRoute;
+  const route: Route = !requestedRoute || requestedRoute.page === 'login' || requestedRoute.page === 'store' || ('customerId' in requestedRoute && !selectedCustomer)
+    ? { page: 'search' } : requestedRoute;
   const path = routePath(route);
 
   function navigate(next: Route) {
@@ -59,23 +58,17 @@ export default function AppRouter({ credit, directory }: { credit: CreditSession
     heading?.focus({ preventScroll: true });
   }, [path, route.page]);
 
-  const backToSearch = () => navigate({ page: 'search' });
   const back = backDestination(route);
   let content: ReactNode;
-  if (route.page === 'store') {
-    content = <StoreSelection stores={directory.stores} onSelect={(location) => { setStore(location); navigate({ page: 'login' }); }} />;
-  } else if (route.page === 'login') {
-    content = <Login employees={directory.employees} onLogin={(staff) => { setEmployee(staff); backToSearch(); }} />;
-  } else if (route.page === 'history') {
+  if (route.page === 'history') {
     content = <TransactionHistory trades={trades} />;
   } else if (route.page === 'analytics') {
     content = <ManagerAnalytics trades={trades} />;
   } else if (route.page === 'manager') {
     content = <ManagerPage trades={trades} />;
-  } else if (store && employee && selectedCustomer && 'customerId' in route) {
-    const submit = (kind: TradeRequest['kind'], fields: TradeFields) => {
-      credit.recordTrade({ ...fields, kind, customerId: selectedCustomer.id, store: store.name, employee: employee.name, employeeId: employee.id });
-      setSnapshot(credit.snapshot());
+  } else if (selectedCustomer && 'customerId' in route) {
+    const submit = async (kind: TradeRequest['kind'], fields: TradeFields) => {
+      await credit.recordTrade({ ...fields, kind, customerId: selectedCustomer.id, store: store.name, employee: employee.name, employeeId: employee.id });
       navigate({ page: 'account', customerId: selectedCustomer.id });
     };
     if (route.page === 'trade-in') content = <TradeInPage onSubmit={(fields) => submit('Trade in', fields)} key={selectedCustomer.id} customer={selectedCustomer} />;
@@ -88,9 +81,8 @@ export default function AppRouter({ credit, directory }: { credit: CreditSession
   } else {
     content = <CustomerSearch customers={customers} query={query} onQueryChange={setQuery}
       onSelectCustomer={(customer) => navigate({ page: 'account', customerId: customer.id })}
-      onCreateCustomer={(customer) => {
-        credit.addCustomer(customer);
-        setSnapshot(credit.snapshot());
+      onCreateCustomer={async (customer) => {
+        await credit.addCustomer(customer);
         navigate({ page: 'account', customerId: customer.id });
       }} />;
   }
@@ -98,12 +90,9 @@ export default function AppRouter({ credit, directory }: { credit: CreditSession
     <div className="min-h-screen bg-[#e6f0e5] text-stone-900">
       <AppHeader store={store} employee={employee} isManagerPage={route.page === 'manager' || route.page === 'analytics' || route.page === 'history'}
         backLabel={back?.label}
-        onBack={back ? () => {
-          if (back.route.page === 'store') setStore(null);
-          navigate(back.route);
-        } : undefined}
+        onBack={back ? () => navigate(back.route) : undefined}
         onManager={() => navigate({ page: 'manager' })}
-        onLogout={() => { setEmployee(null); setQuery(''); navigate({ page: 'login' }); }} />
+        onLogout={logout} />
       {content}
     </div>
   );

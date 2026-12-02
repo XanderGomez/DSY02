@@ -20,19 +20,22 @@ export default function TradeOutPage({ customer, onSubmit, categoryTradeCounts }
   const [amount, setAmount] = useState('');
   const [posTransactionId, setPosTransactionId] = useState('');
   const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
   const submitted = useRef(false);
   function clearSelection() {
     setError('');
   }
 
-  function submitTrade(event: FormEvent<HTMLFormElement>) {
+  async function submitTrade(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitted.current) return;
     submitted.current = true;
+    setSaving(true);
     try {
-      onSubmit({ category, item: itemName, description, amount, posTransactionId });
+      await onSubmit({ category, item: itemName, description, amount, posTransactionId });
     } catch (cause) {
       submitted.current = false;
+      setSaving(false);
       setError(cause instanceof Error ? cause.message : 'Unable to record this trade.');
     }
   }
@@ -78,10 +81,11 @@ export default function TradeOutPage({ customer, onSubmit, categoryTradeCounts }
           <label className="mt-5 block text-sm font-medium text-emerald-950" htmlFor="trade-pos-transaction-id">POS transaction ID <span className="text-red-700">*</span></label>
           <input id="trade-pos-transaction-id" name="posTransactionId" className={fieldClass} type="text" required maxLength={200} placeholder="Enter the related POS transaction ID" aria-describedby="trade-pos-transaction-id-help" value={posTransactionId} onChange={(event) => { setPosTransactionId(event.target.value); clearSelection(); }} />
           <p id="trade-pos-transaction-id-help" className="mt-2 text-xs text-stone-600">For tracking: reference the POS transaction associated with this trade out.</p>
+          {saving && <p role="status">Saving trade…</p>}
           {error && <p className="mt-4 text-sm text-red-700" role="alert">{error}</p>}
           <div className="mt-6 flex flex-wrap justify-end gap-3 border-t border-emerald-200 pt-5">
             <button className="rounded-md px-4 py-2.5 text-sm font-medium text-emerald-900 hover:bg-emerald-100 focus-visible:outline-2" type="button" onClick={resetForm}>Clear form</button>
-            <button className={buttonClass} type="submit">Redeem credit</button>
+            <button className={buttonClass} type="submit" disabled={saving}>Redeem credit</button>
           </div>
         </form>
       </section>

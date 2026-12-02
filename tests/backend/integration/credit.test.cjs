@@ -1,7 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { createCreditSession } = require('../../../src/backend/services/credit.ts');
-const { createMemoryCreditStore } = require('../../../src/backend/storage/memory/creditStore.ts');
+const { createFixtureStore } = require('../../../scripts/fixtures/fixtureStore.ts');
 const { searchTransactions, toDisplayTrade } = require('../../../src/renderer/features/transactions/transactions.ts');
 
 const input = {
@@ -10,7 +10,7 @@ const input = {
   employeeId: '1042', employee: 'Jordan Davis', store: 'North Location',
 };
 function start() {
-  const service = createCreditSession(createMemoryCreditStore([
+  const service = createCreditSession(createFixtureStore([
     { id: 1, name: 'Ava', email: '', phone: '555-0100', balanceCents: 0 },
   ]));
   return service;
@@ -52,15 +52,12 @@ test('new accounts use exact cents and a fresh session restores the seed', () =>
   assert.equal(fresh.transactions.length, 0);
 });
 
-test('the video demo reconciles every balance to receipts, accepts new trades, and resets', () => {
-  const { createDemoSession } = require('../../../src/backend/storage/memory/demoSession.ts');
+test('the one-time seed reconciles every customer balance to its receipts', () => {
+  const { buildSampleCredit } = require('../../../scripts/fixtures/sampleCredit.ts');
   const today = new Date(2026, 10, 24, 10);
-  const { credit, directory } = createDemoSession(today);
-  const initial = credit.snapshot();
+  const initial = buildSampleCredit(today);
   const balances = new Map(initial.customers.map((customer) => [customer.id, 0]));
   for (const receipt of [...initial.transactions].reverse()) {
-    assert.ok(directory.employees.some((employee) => employee.id === receipt.employeeId && employee.name === receipt.employee));
-    assert.ok(directory.stores.some((store) => store.name === receipt.store));
     const next = balances.get(receipt.customerId) + (receipt.kind === 'Trade in' ? receipt.amountCents : -receipt.amountCents);
     assert.ok(next >= 0);
     balances.set(receipt.customerId, next);
@@ -69,9 +66,5 @@ test('the video demo reconciles every balance to receipts, accepts new trades, a
   assert.equal(balances.get(1), 12550);
   assert.equal(balances.get(2), 4800);
   assert.equal(balances.get(3), 0);
-  credit.recordTrade({ ...input, kind: 'Trade out', amount: '10' });
-  const updated = credit.snapshot();
-  assert.equal(updated.customers.find((c) => c.id === 1).balanceCents, 11550);
-  assert.equal(new Set(updated.transactions.map((t) => t.id)).size, initial.transactions.length + 1);
-  assert.deepEqual(createDemoSession(today).credit.snapshot(), initial);
+  assert.equal(new Set(initial.transactions.map((t) => t.id)).size, 9);
 });

@@ -91,3 +91,10 @@ dist/
 
 # Electron-Forge
 out/
+
+.env.local
+firebase-debug*.log
+firestore-debug*.log
+
+# Login directory generated for trusted store installations
+src/renderer/features/session/staff-directory.local.json*

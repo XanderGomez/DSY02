@@ -6,10 +6,13 @@
   "main": ".vite/build/main.cjs",
   "private": true,
   "scripts": {
+    "prestart": "npm run staff:sync -- --startup",
     "start": "electron-forge start",
+    "staff:sync": "node scripts/sync-staff.mjs",
     "package": "electron-forge package",
     "make": "electron-forge make",
     "publish": "electron-forge publish",
+    "prepreview": "npm run staff:sync -- --startup",
     "preview": "vite --config config/vite.renderer.config.ts",
     "test": "node --test \"tests/**/*.test.cjs\"",
     "lint": "eslint . --max-warnings 0",
@@ -51,6 +54,7 @@
   },
   "dependencies": {
     "electron-squirrel-startup": "^1.0.1",
+    "firebase": "^13.4.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   }

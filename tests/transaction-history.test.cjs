@@ -2,8 +2,8 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { searchTransactions, toDisplayTrade } = require('../src/renderer/features/transactions/transactions.ts');
 
-const { createDemoSession } = require('../src/backend/storage/memory/demoSession.ts');
-const trades = createDemoSession().credit.snapshot().transactions.map(toDisplayTrade);
+const { buildSampleCredit } = require('../scripts/fixtures/sampleCredit.ts');
+const trades = buildSampleCredit().transactions.map(toDisplayTrade);
 
 test('history shows all records when search is empty and searches POS references', () => {
   assert.equal(searchTransactions(trades, '').length, trades.length);
