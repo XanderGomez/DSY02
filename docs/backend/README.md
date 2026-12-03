@@ -1,6 +1,6 @@
 # Backend structure
 
-See the [Firestore prototype setup](firebase.md) for staff sign-in and a walkthrough of shared data. The desktop app and browser preview both use Firestore. Each trade commits the balance and receipt together. Optional video data is loaded once with the administrator seed script.
+See the [Firebase Spark setup and migration guide](firebase.md) for manager provisioning, staff sign-in, sponsor handoff, and shared data. The desktop app and browser preview both use Firestore. Each trade commits the balance and receipt together. Staff profiles enforce active status and employee/manager roles; all active staff work across all stores. Management uses client Authentication and protected Firestore writes without Cloud Functions. Optional video data is loaded once with the administrator seed script.
 
 ## Directory responsibilities
 
@@ -35,7 +35,7 @@ as implementation requirements. The current demo is not an approved backend spec
 | Customers and records | Which fields are required, how are customers identified, and how should duplicates be handled? |
 | Store credit | What validation, rounding, limits, and cross-location redemption rules apply? |
 | Trades and inventory | When does a trade change balances or inventory, and how are corrections or reversals handled? |
-| Staff access | How are staff authenticated, and which operations require manager permissions? |
+| Staff access | Confirmed in project direction: all active staff work at both stores; manager pages/navigation and staff/catalog management require manager access. Confirm long-term account recovery ownership with the sponsor. |
 | Storage consistency | Which updates must succeed together, and how should concurrent or duplicate submissions behave? |
 | Data lifecycle | What audit history, retention, and deletion rules are required? |
 | Infrastructure | Where will the backend run, which database will it use, and must it support offline operation? |

@@ -8,6 +8,7 @@ export type Customer = {
 
 export type TradeFields = {
   category: string;
+  categoryId?: string;
   item: string;
   description: string;
   posTransactionId: string;
@@ -20,6 +21,7 @@ export type TradeRequest = TradeFields & {
   employeeId: string;
   employee: string;
   store: string;
+  storeId?: string;
 };
 
 export type RecordedTrade = Omit<TradeRequest, 'amount'> & {

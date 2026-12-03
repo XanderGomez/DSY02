@@ -1,10 +1,20 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { filterTrades, summarize } = require('../src/renderer/features/manager/analytics.ts');
+const { dimensionKey, filterTrades, summarize } = require('../src/renderer/features/manager/analytics.ts');
 const { toDisplayTrade } = require('../src/renderer/features/transactions/transactions.ts');
 const { buildSampleCredit } = require('../scripts/fixtures/sampleCredit.ts');
 const trades = buildSampleCredit(new Date(2026, 10, 12, 12)).transactions.map(toDisplayTrade);
 const all = { start: '2026-11-06', end: '2026-11-12', store: '', employee: '', kind: '', category: '' };
+
+test('catalog renames keep new receipts together without rewriting historical labels', () => {
+  const before = { ...trades[0], storeId: 'north', categoryId: 'dice', category: 'Old label' };
+  const after = { ...before, id: 'new', store: 'Renamed store', category: 'New label' };
+  assert.equal(dimensionKey(before, 'store'), dimensionKey(after, 'store'));
+  assert.equal(dimensionKey(before, 'category'), dimensionKey(after, 'category'));
+  assert.equal(filterTrades([before, after], { ...all, store: 'id:north', category: 'id:dice' }).length, 2);
+  assert.equal(before.category, 'Old label');
+  assert.notEqual(dimensionKey({ ...before, employeeId: '1' }, 'employee'), dimensionKey({ ...before, employeeId: '2' }, 'employee'));
+});
 
 test('ledger totals include both directions and reconcile', () => {
   const result = summarize(filterTrades(trades, all));

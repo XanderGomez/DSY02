@@ -1,7 +1,5 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { signInWithEmailAndPassword, type Auth } from 'firebase/auth';
-import { staffDirectory, type LoginEmployee } from './staffDirectory';
-import EmployeePicker from './EmployeePicker';
 
 function LockIcon() {
   return (
@@ -13,16 +11,12 @@ function LockIcon() {
 }
 
 export default function Login({ auth }: { auth: Auth }) {
-  const accounts = staffDirectory(auth.app.options.projectId);
-  const [byEmail, setByEmail] = useState(false);
   const [email, setEmail] = useState('');
-  const [selected, setSelected] = useState<LoginEmployee>();
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const passwordRef = useRef<HTMLInputElement>(null);
-  const loginEmail = byEmail ? email.trim() : selected?.email;
+  const loginEmail = email.trim();
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy || !loginEmail || !password) return;
@@ -48,22 +42,12 @@ export default function Login({ auth }: { auth: Auth }) {
 
           <form className="mt-7 space-y-6" onSubmit={submit}>
             <div>
-              {byEmail ? <label className="block text-sm font-medium text-stone-800">
+              <label className="block text-sm font-medium text-stone-800">
                 Employee email
-                <input type="email" name="email" autoComplete="username" required value={email}
+                <input type="email" name="email" autoFocus autoComplete="username" required value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   className="mt-2 block min-h-12 w-full rounded-lg border border-stone-300 px-3 shadow-sm focus:outline-emerald-700" />
-              </label> : <EmployeePicker employees={accounts} value={selected} onChange={(employee) => {
-                setSelected(accounts.find((row) => row.id === employee?.id));
-                setPassword('');
-                setShowPassword(false);
-                setError('');
-                if (employee) passwordRef.current?.focus();
-              }} />}
-              <button type="button" className="mt-2 text-sm text-emerald-800 underline"
-                onClick={() => { setByEmail(!byEmail); setPassword(''); setShowPassword(false); setError(''); }}>
-                {byEmail ? 'Search employees' : 'Sign in with email'}
-              </button>
+              </label>
             </div>
 
             <div>
@@ -71,7 +55,6 @@ export default function Login({ auth }: { auth: Auth }) {
               <div className="mt-2 flex min-h-12 items-center gap-3 rounded-lg border border-stone-300 bg-white px-3 text-stone-400 shadow-sm transition focus-within:border-emerald-700 focus-within:ring-3 focus-within:ring-emerald-700/10">
                 <LockIcon />
                 <input
-                  ref={passwordRef}
                   name="password"
                   autoComplete="current-password"
                   className="min-w-0 flex-1 bg-transparent py-3 text-sm text-stone-900 outline-none placeholder:text-stone-400"

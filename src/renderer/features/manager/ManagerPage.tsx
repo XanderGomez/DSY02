@@ -28,7 +28,7 @@ function StatCard({
 function ManagerPage({ trades }: { trades: Trade[] }) {
   const [period, setPeriod] = useState<'Today' | 'Last 7 days'>('Today');
   const [employeeIdInput, setEmployeeIdInput] = useState('');
-  const [employeeId, setEmployeeId] = useState('');
+  const employeeId = employeeIdInput.trim();
   const [selectedTrade, setSelectedTrade] = useState<Trade | null>(null);
 
   const today = new Date();
@@ -46,28 +46,23 @@ function ManagerPage({ trades }: { trades: Trade[] }) {
   }));
   const highestDailyTotal = Math.max(...dailyTotals.map(({ total }) => total), 1);
 
-  const employeeTransactions = employeeId ? trades.filter((trade) => trade.employeeId === employeeId) : [];
+  const employeeTransactions = employeeId ? trades.filter((trade) => trade.employeeId.startsWith(employeeId)) : [];
   const visibleTransactions = employeeId ? employeeTransactions : trades.slice(0, 5);
-  const employeeName = employeeTransactions[0]?.employee;
-
-  function searchEmployee(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setEmployeeId(employeeIdInput.trim());
-    setSelectedTrade(null);
-  }
+  const matchingEmployees = new Set(employeeTransactions.map((trade) => trade.employeeId)).size;
 
   return (
     <main className="bg-[#e6f0e5] text-stone-900">
 
       <div className="mx-auto max-w-6xl px-5 pb-8 sm:px-8">
         <div className="mt-8 rounded-xl border border-emerald-200 bg-[#f3f8f1] px-4 py-5 sm:px-7 sm:py-6">
-          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-800">Manager</p>
-              <a href="#/manager/analytics" className="float-right rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">Explore analytics →</a>
-              <h1 className="mt-1 text-xl font-semibold tracking-tight text-emerald-950 sm:text-2xl">Trade activity</h1>
+              <h1 className="mt-1 text-xl font-semibold tracking-tight text-emerald-950 sm:text-2xl">Recent analytics</h1>
             </div>
-            <div aria-label="Summary period" className="inline-flex self-start rounded-lg border border-emerald-200 bg-white p-1 sm:self-auto" role="group">
+            <div className="flex flex-col items-start gap-3 sm:items-end">
+              <a href="#/manager/analytics" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800">Explore analytics →</a>
+              <div aria-label="Summary period" className="inline-flex rounded-lg border border-emerald-200 bg-white p-1" role="group">
               {(['Today', 'Last 7 days'] as const).map((option) => (
                 <button
                   aria-pressed={period === option}
@@ -79,6 +74,7 @@ function ManagerPage({ trades }: { trades: Trade[] }) {
                   {option}
                 </button>
               ))}
+              </div>
             </div>
           </div>
 
@@ -131,38 +127,38 @@ function ManagerPage({ trades }: { trades: Trade[] }) {
           </section>
 
           <section aria-labelledby="employee-search-title" className="mt-4 rounded-lg border border-emerald-200 bg-white p-4">
-            <h2 id="employee-search-title" className="text-sm font-semibold text-emerald-950">Search transactions by employee</h2>
-            <p className="mt-1 text-xs text-stone-500">Enter an employee ID to filter the transactions below.</p>
-              <form className="mt-2 flex gap-2" onSubmit={searchEmployee}>
+            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+              <div>
+                <h2 id="employee-search-title" className="text-sm font-semibold text-emerald-950">Search transactions by employee</h2>
+                <p id="employee-id-help" className="mt-1 text-xs text-stone-500">Start typing an employee ID to filter instantly. For example, 10 matches 1042 and 1088.</p>
+              </div>
+              <a href="#/manager/settings" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg border border-emerald-800 bg-emerald-800 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800">Manage employees, categories &amp; stores</a>
+            </div>
+              <div className="mt-3 flex gap-2">
                 <label className="sr-only" htmlFor="employee-id">Employee ID</label>
                 <input
-                  className="h-9 min-w-0 flex-1 rounded-md border border-emerald-200 bg-white px-3 text-sm outline-none placeholder:text-stone-400 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15"
+                  className="min-h-11 min-w-0 flex-1 rounded-md border border-emerald-200 bg-white px-3 text-sm outline-none placeholder:text-stone-400 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15"
                   id="employee-id"
                   inputMode="numeric"
-                  onChange={(event) => setEmployeeIdInput(event.target.value)}
+                  aria-describedby="employee-id-help"
+                  onChange={(event) => { setEmployeeIdInput(event.target.value); setSelectedTrade(null); }}
                   placeholder="Employee ID"
                   value={employeeIdInput}
                 />
                 <button
-                  className="rounded-md bg-emerald-800 px-3 text-xs font-medium text-white hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
-                  type="submit"
-                >
-                  View
-                </button>
-                <button
-                  className="rounded-md border border-emerald-200 px-3 text-xs font-medium text-emerald-800 hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
+                  className="min-h-11 rounded-md border border-emerald-400 bg-emerald-50 px-4 text-sm font-semibold text-emerald-900 shadow-sm hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
                   type="button"
-                  onClick={() => { setEmployeeIdInput(''); setEmployeeId(''); setSelectedTrade(null); }}
+                  onClick={() => { setEmployeeIdInput(''); setSelectedTrade(null); }}
                 >
                   Clear
                 </button>
-              </form>
+              </div>
           </section>
 
           <section className="mt-4 border-t border-emerald-200 pt-3">
             <div className="mb-2 flex items-baseline justify-between gap-3">
-              <h2 className="text-sm font-semibold text-emerald-950">{employeeId ? `Transactions for ${employeeName || 'employee'} · #${employeeId}` : 'Recent transactions'}</h2>
-              <span aria-live="polite" className="text-[11px] text-stone-500">{employeeId ? `${visibleTransactions.length} transactions` : 'Latest 5'}</span>
+              <h2 className="text-sm font-semibold text-emerald-950">{employeeId ? `Employee IDs starting with ${employeeId}` : 'Recent transactions'}</h2>
+              <span role="status" className="text-[11px] text-stone-500">{employeeId ? `${visibleTransactions.length} transactions · ${matchingEmployees} employee${matchingEmployees === 1 ? '' : 's'}` : 'Latest 5'}</span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[680px] border-collapse text-left">
@@ -179,7 +175,7 @@ function ManagerPage({ trades }: { trades: Trade[] }) {
                 </thead>
                 <tbody className="divide-y divide-emerald-100">
                   {employeeId && !visibleTransactions.length && (
-                    <tr><td colSpan={7} className="py-5 text-center text-sm text-stone-600">No transactions found for employee ID {employeeId}.</td></tr>
+                    <tr><td colSpan={7} className="py-5 text-center text-sm text-stone-600">No transactions found for employee IDs starting with {employeeId}.</td></tr>
                   )}
                   {visibleTransactions.map((trade) => (
                     <tr className="cursor-pointer text-xs hover:bg-emerald-50/60" key={trade.id} onClick={() => setSelectedTrade(trade)}>

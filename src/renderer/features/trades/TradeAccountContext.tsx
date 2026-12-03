@@ -1,8 +1,10 @@
 import type { TradeFields } from '../../../shared/contracts/credit';
+import type { TradeCategory } from '../../../shared/contracts/staff';
 import type { CustomerAccountDetails } from '../customers/CustomerAccount';
 
 export type TradePageProps = {
   customer: CustomerAccountDetails;
+  categories: TradeCategory[];
   onSubmit: (fields: TradeFields) => Promise<void>;
 };
 

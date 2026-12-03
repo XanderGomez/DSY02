@@ -1,34 +1,144 @@
-# Shared Firestore prototype
+# Firebase setup and manager controls (Spark / no billing)
 
-The two Electron installations use the same Firebase Web app and default Firestore Standard database. The app uses email/password sign-in and an administrator-maintained staff directory. Signed-in staff can see the prototype's manager views.
+The app uses Firebase Authentication and the default Cloud Firestore Standard database. It does not deploy Cloud Functions, use the Admin SDK inside the app, or require a billing account. All active employees can work at every active store, and all stores share the same customer balances and transaction ledger.
 
-## Connect a workstation
+## Update the existing demo
 
-Copy `.env.example` to `.env.local`. Set the four web configuration values from Firebase Console → Project settings → Your apps. Start the app with `npm start`. Environment values are read when Vite starts or builds, so rebuild packaged apps after a configuration change. Use the same project on both computers. Vite values are included in the client bundle; only use Firebase Web config here.
+Do these steps before using this version. Old app builds cannot create new trades after the updated rules are published, because new receipts require store/category IDs. Update both workstations together.
 
-If Firebase configuration is missing, the app displays a setup error.
+1. Stop the app on both workstations.
+2. Open the existing project in [Firebase Console](https://console.firebase.google.com/). Keep the Spark plan.
+3. Under **Authentication → Users**, identify the account that should be the first manager. Copy its UID.
+4. Under **Firestore Database → Data → staff → that exact UID**, retain its existing string fields `id` and `name`, and add:
+   - `email`: string, its exact Authentication email.
+   - `role`: string, `manager`.
+   - `active`: **boolean**, `true` (not the string "true").
+5. Create collection **employeeIds**, with a document whose ID is that employee's existing `id` (preserve leading zeros). Give it one string field, `uid`, containing the Authentication UID. This reserves the employee ID.
+6. Repeat steps 4–5 for every existing employee. Use `role: employee` for ordinary staff, and unique numeric employee IDs of 1–20 digits. New accounts created through the app handle these records automatically. Staff profiles should contain only `id`, `name`, `email`, `role`, and `active`.
+7. Open **Firestore Database → Rules**, replace the rules with the full contents of the repository's `firestore.rules`, and click **Publish**. Do not use test-mode rules.
+8. Run `npm ci` if dependencies are not installed, then `npm start`. The existing four values in `.env.local` still identify the project. No `gcloud` login or staff-directory sync is needed.
+9. Sign in with the manager's **email and password**. Because the database does not yet have stores, the manager setup screen opens.
+10. Click **Add starting stores and categories**. This creates North, Millard, and the initial category list. It preserves any existing records and can only initialize once. Choose your store and continue.
+11. Sign in on another workstation as an ordinary employee and verify the Manager button is absent.
 
-## Prepare the Google project once
+Existing customer balances and historical receipts are not migrated, overwritten, or deleted. Older receipts without catalog IDs remain readable. New receipts include IDs and keep a snapshot of the category, store, and employee names used at the time. Analytics groups new receipts by those IDs across later renames. Legacy receipts without IDs continue to group by their recorded labels; they are not silently reassigned to a new catalog entry.
 
-1. In Firebase Console create the default Firestore Standard database and enable Authentication → Sign-in method → Email/Password. Under Authentication → Users, add each test account.
-2. Open Firestore Database → Rules. Review the project's existing rules, then publish the contents of the repository's `firestore.rules` for the prototype. If using the CLI with a project administrator account, the equivalent command is `npx firebase-tools deploy --only firestore:rules --project dys02-store-credit-proto`.
-3. Copy each user's **UID** from Authentication → Users. In Firestore → Data, create a collection named `staff`. Use the exact UID for the document ID. Add two **string** fields, `id` (for example `1042`) and `name` (for example `Jordan Davis`). Give each employee their own UID and employee ID. Only a project administrator can provision these profiles. Both stores can use the same employee.
-4. From the project root on the build machine, run `gcloud auth login` with a project administrator account. Both `npm start` and `npm run preview` automatically run `npm run staff:sync` before launch. The sync reads all provisioned staff profiles, matches them to enabled Authentication users, and creates an ignored local directory of names, employee IDs, and login emails. Use unique employee IDs. The directory is included in builds for the store workstations; distribute these builds only to the intended staff. If the refresh fails, startup warns and continues with the last synced list or email sign-in. For a packaged release, run `npm run staff:sync` before rebuilding. The standalone sync reports failures with a nonzero exit code. On another source checkout, sync again or copy the generated `src/renderer/features/session/staff-directory.local.json` securely.
-5. Choose a store. The sign-in screen opens with the directory visible. Type a name or employee ID, choose the employee, and enter their Firebase password. **Sign in with email** also works before the directory has been synced. Firebase verifies the signed-in user's own staff profile before loading customer data.
+## Set up a new sponsor-owned project
 
-## Optional video data
+The sponsor should own the Firebase project under an account they control. A developer can assist with the initial setup; everyday staff work then stays inside the application.
 
-To load the three customers and nine existing demo receipts into the prototype, use Google Cloud CLI on an administrator's workstation. Run `gcloud auth login`, then `node scripts/seed-firestore.mjs dys02-store-credit-proto`. The script creates all documents in one commit with create-only preconditions. A second run or a conflicting document leaves all existing records intact. The app never automatically replays the seed into Firestore.
+1. Create a project in Firebase Console. Google Analytics is optional. Stay on **Spark**; do not enable billing or Cloud Functions.
+2. Create a **Cloud Firestore Standard** database with database ID **(default)**. Choose the intended region and production mode. This app does not use Realtime Database.
+3. Enable **Authentication → Sign-in method → Email/Password**. Use password sign-in, not email-link sign-in.
+4. In **Project settings → General → Your apps**, register a **Web app**. Firebase Hosting is not required. Copy its configuration values.
+5. On the build/development computer, copy `.env.example` to `.env.local` in the repository root. Enter the values from this Web app:
 
-## Watch a trade in the app and in Firebase Console
+   | Environment variable | Firebase configuration field |
+   | --- | --- |
+   | VITE_FIREBASE_API_KEY | apiKey |
+   | VITE_FIREBASE_AUTH_DOMAIN | authDomain |
+   | VITE_FIREBASE_PROJECT_ID | projectId |
+   | VITE_FIREBASE_APP_ID | appId |
 
-1. Open the [project's Firestore Data tab](https://console.firebase.google.com/project/dys02-store-credit-proto/firestore/databases/-default-/data) in your browser. Start the app, choose North and sign in with an approved account.
-2. Choose **Create account**. Enter a new fictional customer and phone number. The account starts at $0. In **Data → customers**, open the document whose name or phone matches. Its `balanceCents` field is `0`.
-3. In **Trade in**, select a category, enter an item, offer **$25**, enter POS reference `CHECK-001`, then choose **Issue credit**. The account now shows **$25**. Refresh the console document if needed. Its `balanceCents` is now `2500`.
-4. Copy the customer's `lastReceiptId` and open **Data → transactions → that document ID**. Check `kind` (Trade in), `amountCents` (2500), `posTransactionId` (CHECK-001), and the employee, store, and timestamp. The app's **Manager → View all transaction history** can find that receipt by POS reference.
-5. On a second computer connected to the same Firebase project, choose Millard, sign in, and open that customer. Redeem **$10** using **Trade out** and POS reference `CHECK-002`. North should show **$15** without a refresh. In the console, the balance is `1500`, and `lastReceiptId` points to the second receipt. Restart the app, select the store, and sign in to see the same balance.
+   Use the sponsor's values on every workstation. These are public Web configuration values, not an administrator key. Never put a service-account private key or Google login credentials in the app.
 
-If login succeeds but you see a profile or permissions error, compare the staff document ID with the UID in Authentication and verify that the repository rules were published to this project's default database.
+6. Under **Authentication → Users → Add user**, create the first manager's email/password account. Copy its UID.
+7. Under **Firestore Database → Data**, create a `staff` collection. Set the document ID to that exact UID and add these fields:
 
-Run the isolated two-client integration check with a supported Java runtime and the Firebase CLI:
-`npx firebase-tools emulators:exec --project demo-dsy02 --only auth,firestore "node --test tests/backend/integration/firestore.test.cjs"`. The normal `npm test` skips this case when the emulators are absent.
+   | Field | Type | Example |
+   | --- | --- | --- |
+   | id | string | 1001 |
+   | name | string | Store Manager |
+   | email | string | the exact email from Authentication |
+   | role | string | manager |
+   | active | boolean | true |
+
+8. Create `employeeIds/1001` (or that manager's chosen employee ID). Add the string field `uid` containing the same Authentication UID.
+9. Publish this repository's `firestore.rules` in the database Rules tab.
+10. With Node.js 24 or newer installed, run `npm ci`, then `npm start`. Sign in as the manager and click **Add starting stores and categories**. Edit store contact details and categories as needed.
+11. Add employees through **Manager → Manage employees, categories and stores → Employees**.
+12. For packaged installations, build with `npm run make` after setting the sponsor's environment values. Distribute the resulting installer from `out/make` to both workstations. Environment values are included at build time: changing an external `.env.local` beside an installed app does not reconfigure it. Rebuild if the Firebase project changes.
+
+There is no project ID hardcoded into the running application. The demo's data is not copied to a new project. The old `staff:sync` script is retained only as a legacy utility and is no longer part of startup or packaging.
+
+## Everyday management inside the app
+
+- **Add employee:** enter name, unique employee ID, login email, a temporary password of at least 12 characters, and Employee or Manager access. Share the temporary password privately. The manager remains signed in.
+- **Set a personal password:** use **Send password reset** on the employee row. Firebase emails the employee a link; the app never reads their password. Email delivery and Firebase's configured password policy/rate limits still apply.
+- **Edit employee:** change their display name or access level. Role changes apply to existing sessions through a live staff-profile listener.
+- **Remove access:** edit the employee and uncheck **Active employee**. Their profile and receipts remain for history. Reactivation is available in the same screen.
+- **Edit categories:** add, rename, order, or archive categories. Archived categories are unavailable on new trades. Historical receipts retain their original labels.
+- **Edit stores:** add or update name, address, and phone, or deactivate a location. Every active employee can select every active location. Store changes do not separate customer balances.
+- **Manager navigation:** ordinary staff see no Manager button. Direct manager URLs return them to customer search. Database rules independently block employee access to staff lists and management writes.
+- Managers cannot deactivate or demote their own account. Keep a second trusted manager and preserve the project owner's console access for recovery.
+
+The app writes a management log with the acting user's UID, action, target, and server timestamp. It is manager-readable and cannot be edited/deleted by clients. It records operations performed by this app; it is not a complete infrastructure audit log of console activity or arbitrary privileged tools.
+
+## Spark limitations and account recovery
+
+Spark does not provide a trusted deployed Cloud Function for privileged account administration. Instead, employee creation uses a separate, short-lived Firebase client sign-in to register the new account, and the manager's session creates the authorized staff profile. The separate session uses in-memory persistence and is cleaned up afterwards. Passwords are never stored in Firestore.
+
+**Firebase sign-in and application authorization are separate.** Firebase's public sign-up API may create an Authentication account, but that account has no access to customer/transaction/category data without an active staff profile. Only an existing manager can provision staff through the app; the first manager must be established by the project owner. Firestore rules cannot make the Authentication sign-up endpoint manager-only.
+
+Deactivating an employee in the app blocks further protected reads/writes immediately under the rules, including with an existing authentication token. It does **not** disable or delete their Firebase Authentication record or revoke the token itself. Information already seen/downloaded cannot be recalled.
+
+These uncommon operations still require the project owner in Firebase Console:
+
+- Permanently deleting/disabling someone else's Authentication account.
+- Changing an existing employee's login email (update both Authentication and their `staff` email).
+- Correcting an employee ID and its reserved `employeeIds` mapping.
+- Restoring manager access if all managers become unavailable.
+- Linking an existing Authentication account that has no staff profile: create `staff/UID` and `employeeIds/ID` as described above.
+
+Authentication account creation and Firestore profile creation are separate operations. If profile creation fails, the app attempts to delete the newly created sign-in account. If cleanup also fails, it shows the UID for the project owner to inspect. Do not repeatedly create accounts to work around a setup error; repair or remove the orphaned sign-in account in the console.
+
+The pre-login store selector reads only public store names, addresses, phone numbers, and active flags. Do not store private information in `stores`. Staff names/emails are not publicly listed; sign-in is by email instead of the old bundled employee picker.
+
+All staff can read the shared customer ledger and receipts for normal credit work. Manager-only analytics are restricted in the interface, but they are calculated from that same operational data; this is not a separate confidential financial dataset.
+
+Spark quotas still apply. In particular, the current prototype listens to the full customer and transaction collections. Monitor usage and plan pagination/reporting work before a large production rollout. This version does not claim unlimited free usage or offline trading.
+
+## Optional demo records
+
+On an administrator's development machine only, run `gcloud auth login`, then:
+
+```powershell
+node scripts/seed-firestore.mjs YOUR_DEMO_PROJECT_ID
+```
+
+This creates sample customers/receipts once with create-only preconditions. It is not required for setup and should not be run in the sponsor's real project unless sample records are explicitly wanted.
+
+## Verification
+
+Run:
+
+```powershell
+npm run typecheck
+npm run lint
+npm test
+npx --yes firebase-tools emulators:exec --project demo-dsy02 --only auth,firestore "node --test tests/backend/integration/*.test.cjs"
+```
+
+The emulator command needs Java 21 or newer and downloads the local emulators if necessary. It uses an isolated demo project and does not write to your real Firebase database. Ordinary `npm test` skips emulator-only tests unless the emulator environment is set.
+
+For a manual handoff check, use fictional records:
+
+1. Manager creates an employee; the manager remains logged in.
+2. Employee signs in and cannot see or navigate to manager pages.
+3. Employee issues $25 at North; another workstation at Millard sees the balance and redeems $10. Both show $15.
+4. Manager renames/archives a category; the trade forms update while old receipts keep their labels.
+5. Manager deactivates an employee who is still signed in; further data access/trades fail.
+6. Log out; the selected store remains selected for the next employee.
+
+## Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| Missing Firebase Web configuration | Fill in all four values, then restart/rebuild. |
+| Could not load store locations | Publish the current rules in the correct project's default database. |
+| No active staff access | Exact Auth UID matches the staff document ID; active is boolean true; role is employee or manager. |
+| Employee ID already assigned | Use a new ID; inspect employeeIds if migrating old accounts. |
+| Email already has an account | Edit/link the existing account; the app cannot take over another user's Authentication record. |
+| Permission denied on a new trade | Current build and rules must match; selected store/category must still be active and current. |
+| Employee list no longer appears at login | Expected: use email sign-in. Directory sync and gcloud are no longer needed. |
+| No manager controls | Verify the signed-in user's staff role is manager, not their Google/Firebase project IAM role. |

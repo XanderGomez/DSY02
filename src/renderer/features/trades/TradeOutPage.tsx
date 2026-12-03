@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import TradeAccountContext, { type TradePageProps } from './TradeAccountContext';
 import AmountInput from './AmountInput';
-import { rankTradeCategories, type CategoryTradeCounts } from './tradeCategories';
+import { type CategoryTradeCounts } from './tradeCategories';
 
 const fieldClass = 'mt-2 block w-full rounded-md border border-emerald-200 bg-white px-3 py-3 text-sm outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20';
 const buttonClass = 'rounded-md bg-emerald-800 px-4 py-2.5 text-sm font-medium text-white hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800';
@@ -9,11 +9,12 @@ function filterClass(selected: boolean) {
   return `min-h-11 rounded-md border px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${selected ? 'border-emerald-800 bg-emerald-800 text-white' : 'border-emerald-200 bg-white text-emerald-950 hover:bg-emerald-100'}`;
 }
 
-export default function TradeOutPage({ customer, onSubmit, categoryTradeCounts }: TradePageProps & { categoryTradeCounts?: CategoryTradeCounts }) {
+export default function TradeOutPage({ customer, onSubmit, categories, categoryTradeCounts = {} }: TradePageProps & { categoryTradeCounts?: CategoryTradeCounts }) {
   const [category, setCategory] = useState('');
   const [showMoreCategories, setShowMoreCategories] = useState(false);
   // Each page receives counts for its own trade direction only.
-  const rankedCategories = rankTradeCategories('out', categoryTradeCounts);
+  const rankedCategories = [...categories].sort((a, b) => (categoryTradeCounts[b.id] ?? 0) - (categoryTradeCounts[a.id] ?? 0) || a.order - b.order);
+  const selectedCategory = categories.find((entry) => entry.id === category);
   const topCategories = rankedCategories.slice(0, 3);
   const moreCategories = rankedCategories.slice(3);
   const [itemName, setItemName] = useState('');
@@ -33,7 +34,8 @@ export default function TradeOutPage({ customer, onSubmit, categoryTradeCounts }
     submitted.current = true;
     setSaving(true);
     try {
-      await onSubmit({ category, item: itemName, description, amount, posTransactionId });
+      if (!selectedCategory) throw new Error('Choose an available category.');
+      await onSubmit({ category: selectedCategory.name, categoryId: selectedCategory.id, item: itemName, description, amount, posTransactionId });
     } catch (cause) {
       submitted.current = false;
       setSaving(false);
@@ -60,17 +62,18 @@ export default function TradeOutPage({ customer, onSubmit, categoryTradeCounts }
         <form className="mt-7" onSubmit={submitTrade}>
           <fieldset className="mt-4">
             <legend className="text-sm font-medium text-emerald-950">Category <span className="text-red-700">*</span></legend>
-            <p className="mt-2 text-sm text-stone-600">Choose the item type, or select General if it is not listed.</p>
+            <p className="mt-2 text-sm text-stone-600">Choose the item type from the available categories.</p>
+            {!categories.length && <p role="status" className="mt-3 text-sm text-stone-600">No trade categories are available. Ask your manager to add one.</p>}
             <div className="mt-3 grid gap-2 sm:grid-cols-3">
-              {topCategories.map((value) => <button type="button" key={value} className={filterClass(category === value)} aria-pressed={category === value} onClick={() => { setCategory(value); clearSelection(); }}>{value}</button>)}
+              {topCategories.map((value) => <button type="button" key={value.id} className={filterClass(category === value.id)} aria-pressed={category === value.id} onClick={() => { setCategory(value.id); clearSelection(); }}>{value.name}</button>)}
             </div>
             <button type="button" className="mt-2 rounded px-2 py-2 text-sm font-medium text-emerald-800 hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-2" aria-expanded={showMoreCategories} aria-controls="more-trade-out-categories" onClick={() => setShowMoreCategories((current) => !current)}>{showMoreCategories ? 'Show less' : 'Show more'}</button>
             <div id="more-trade-out-categories" hidden={!showMoreCategories}>
               <div className="mt-2 grid gap-2 sm:grid-cols-3">
-                {moreCategories.map((value) => <button type="button" key={value} className={filterClass(category === value)} aria-pressed={category === value} onClick={() => { setCategory(value); clearSelection(); }}>{value}</button>)}
+                {moreCategories.map((value) => <button type="button" key={value.id} className={filterClass(category === value.id)} aria-pressed={category === value.id} onClick={() => { setCategory(value.id); clearSelection(); }}>{value.name}</button>)}
               </div>
             </div>
-            {!showMoreCategories && moreCategories.includes(category) && <p className="mt-2 text-sm text-emerald-900">Selected: {category}</p>}
+            {!showMoreCategories && moreCategories.some((entry) => entry.id === category) && <p className="mt-2 text-sm text-emerald-900">Selected: {selectedCategory?.name}</p>}
           </fieldset>
           <label className="mt-6 block text-sm font-medium text-emerald-950" htmlFor="trade-item-name">Item name <span className="text-red-700">*</span></label>
           <input id="trade-item-name" className={fieldClass} required maxLength={200} placeholder="Enter the item being traded out" value={itemName} onChange={(event) => { setItemName(event.target.value); clearSelection(); }} />
@@ -86,7 +89,7 @@ export default function TradeOutPage({ customer, onSubmit, categoryTradeCounts }
           {error && <p className="mt-4 text-sm text-red-700" role="alert">{error}</p>}
           <div className="mt-6 flex flex-wrap justify-end gap-3 border-t border-emerald-200 pt-5">
             <button className="rounded-md px-4 py-2.5 text-sm font-medium text-emerald-900 hover:bg-emerald-100 focus-visible:outline-2" type="button" onClick={resetForm}>Clear form</button>
-            <button className={buttonClass} type="submit" disabled={saving}>Redeem credit</button>
+            <button className={buttonClass} type="submit" disabled={saving || !selectedCategory}>Redeem credit</button>
           </div>
         </form>
       </section>
