@@ -6,9 +6,9 @@ type AppHeaderProps = {
   employee: Employee | null;
   backLabel?: string;
   onBack?: () => void;
-  onLogout: () => void;
-  onManager: () => void;
-  isManagerPage: boolean;
+  onLogout?: () => void;
+  onManager?: () => void;
+  isManagerPage?: boolean;
 };
 
 export default function AppHeader({ store, employee, backLabel, onBack, onLogout, onManager, isManagerPage }: AppHeaderProps) {

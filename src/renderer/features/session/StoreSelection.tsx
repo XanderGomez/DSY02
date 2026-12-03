@@ -19,7 +19,6 @@ export default function StoreSelection({ stores, onSelect }: { stores: StoreLoca
             </button>
           ))}
         </div>
-        <p className="mt-5 text-xs text-stone-500">Your selection stays active when employees log out. You can change it from the login screen.</p>
       </section>
     </main>
   );

@@ -13,7 +13,7 @@ export default function EmployeePicker({ employees, value, onChange }: EmployeeP
   const inputRef = useRef<HTMLInputElement>(null);
   const activeOptionRef = useRef<HTMLLIElement>(null);
   const [query, setQuery] = useState('');
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   const [activeIndex, setActiveIndex] = useState(-1);
   const matches = searchEmployees(employees, value ? '' : query);
   const activeOption = open && matches[activeIndex] ? `${id}-option-${activeIndex}` : undefined;
@@ -34,10 +34,11 @@ export default function EmployeePicker({ employees, value, onChange }: EmployeeP
       if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
     }}>
       <label htmlFor={id} className="block text-sm font-medium text-stone-800">Employee</label>
-      <div className="relative mt-2">
+      <div className="mt-2">
         <div className="flex min-h-12 items-center gap-2 rounded-lg border border-stone-300 bg-white px-3 shadow-sm transition focus-within:border-emerald-700 focus-within:ring-3 focus-within:ring-emerald-700/10">
           <svg aria-hidden="true" className="size-4 shrink-0 text-stone-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" /></svg>
           <input
+            autoFocus
             ref={inputRef}
             id={id}
             role="combobox"
@@ -69,7 +70,7 @@ export default function EmployeePicker({ employees, value, onChange }: EmployeeP
                   ? direction === 1 ? 0 : matches.length - 1
                   : Math.max(0, Math.min(matches.length - 1, current + direction)));
               } else if (event.key === 'Enter') {
-                // Choosing an account must never submit the PIN form implicitly.
+                // Choosing an account must never submit the sign-in form implicitly.
                 event.preventDefault();
                 if (open && matches[activeIndex]) selectEmployee(matches[activeIndex]);
               } else if (event.key === 'Escape') {
@@ -108,7 +109,7 @@ export default function EmployeePicker({ employees, value, onChange }: EmployeeP
           ><svg aria-hidden="true" className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg></button>
         </div>
 
-        {open && <div className="absolute inset-x-0 top-full z-20 mt-2 overflow-hidden rounded-xl border border-stone-200 bg-white shadow-xl shadow-stone-900/10">
+        {open && <div className="mt-2 overflow-hidden rounded-xl border border-stone-200 bg-white shadow-xl shadow-stone-900/10">
           <div className="border-b border-stone-100 px-3 py-2.5 text-xs font-medium text-stone-500" role="status">
             {matches.length ? `${matches.length} employee${matches.length === 1 ? '' : 's'} available` : employees.length ? 'No employees found' : 'No employee accounts available'}
           </div>

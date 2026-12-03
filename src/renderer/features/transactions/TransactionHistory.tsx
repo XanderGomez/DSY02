@@ -13,7 +13,6 @@ export default function TransactionHistory({ trades }: { trades: Trade[] }) {
       <p className="text-xs font-semibold uppercase tracking-widest text-emerald-800">Manager / History</p>
       <h1 className="mt-2 text-3xl font-semibold text-emerald-950">Transaction history</h1>
       <p className="mt-2 text-sm text-stone-600">Browse all trade-ins and trade-outs, or find a transaction using the number from the POS receipt.</p>
-      <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">Includes sample receipts and trades completed during this session.</p>
       <section aria-label="Search transaction history" className="mt-5 rounded-xl border border-emerald-200 bg-white p-5">
         <label className="block text-sm font-medium text-emerald-950" htmlFor="history-pos-search">POS transaction number</label>
         <div className="mt-2 flex gap-3">

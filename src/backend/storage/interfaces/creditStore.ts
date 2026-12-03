@@ -2,7 +2,7 @@ import type { CreditSnapshot, Customer, RecordedTrade } from '../../../shared/co
 
 export interface CreditStore {
   snapshot(): CreditSnapshot;
-  addCustomer(customer: Customer): void;
+  addCustomer(customer: Customer): void | Promise<void>;
   // Store the receipt and change its customer's balance as one operation.
-  post(trade: Omit<RecordedTrade, 'account' | 'id'>): void;
+  post(trade: Omit<RecordedTrade, 'account' | 'id'>): void | Promise<void>;
 }

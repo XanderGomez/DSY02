@@ -16,7 +16,7 @@ export function createCreditSession(store: CreditStore, now = () => new Date()):
       if (!fields.category.trim() || !fields.item.trim()) throw new Error('Choose a category and enter the item name.');
       if (!fields.posTransactionId.trim()) throw new Error('Enter the related POS transaction ID.');
       if (!fields.employeeId.trim() || !fields.employee.trim() || !fields.store.trim()) throw new Error('Select a store and employee.');
-      store.post({
+      return store.post({
         ...fields, kind, amountCents, item: fields.item.trim(), posTransactionId: fields.posTransactionId.trim(),
         recordedAt: now().toISOString(),
       });

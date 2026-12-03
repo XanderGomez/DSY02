@@ -1,0 +1,59 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function staffPath() {
+      return /databases/$(database)/documents/staff/$(request.auth.uid);
+    }
+    function staff() {
+      return request.auth != null && exists(staffPath());
+    }
+    match /staff/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+    }
+    function receiptPath(id) {
+      return /databases/$(database)/documents/transactions/$(id);
+    }
+    function customerPath(id) {
+      return /databases/$(database)/documents/customers/$(id);
+    }
+    function safeCents(value) {
+      return value is int && value >= 0 && value <= 9007199254740991;
+    }
+    function hasMatchingReceipt(old, next) {
+      let ref = receiptPath(next.lastReceiptId);
+      let receipt = getAfter(ref).data;
+      let delta = receipt.kind == 'Trade in' ? receipt.amountCents : -receipt.amountCents;
+      return !exists(ref) && receipt.customerId == old.id && next.balanceCents == old.balanceCents + delta;
+    }
+    match /customers/{id} {
+      allow read: if staff();
+      allow create: if staff() && request.resource.data.keys().hasOnly(['id','name','email','phone','balanceCents'])
+        && request.resource.data.id is int && request.resource.data.id > 0 && string(request.resource.data.id) == id
+        && request.resource.data.name is string && request.resource.data.email is string
+        && request.resource.data.phone is string && request.resource.data.phone.matches('.*[0-9].*')
+        && request.resource.data.balanceCents is int && request.resource.data.balanceCents == 0;
+      allow update: if staff() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['balanceCents','lastReceiptId'])
+        && safeCents(request.resource.data.balanceCents) && hasMatchingReceipt(resource.data, request.resource.data);
+    }
+    function validReceipt(r, id) {
+      let accountPath = customerPath(string(r.customerId));
+      let customer = get(accountPath).data;
+      let employee = get(staffPath()).data;
+      return r.keys().hasOnly(['id','customerId','account','employeeId','employee','staffUid','store','kind',
+          'amountCents','category','item','description','posTransactionId','recordedAt'])
+        && r.id == id && r.customerId == customer.id && r.staffUid == request.auth.uid
+        && r.employeeId == employee.id && r.employee == employee.name
+        && r.account == (customer.name == '' ? customer.phone : customer.name)
+        && r.kind in ['Trade in','Trade out'] && r.store in ['North Location','Millard Location']
+        && r.item is string && r.item.size() > 0 && r.item.size() <= 200
+        && r.category is string && r.category.size() > 0 && r.description is string && r.description.size() <= 2000
+        && r.posTransactionId is string && r.posTransactionId.size() > 0 && r.posTransactionId.size() <= 200
+        && safeCents(r.amountCents) && r.amountCents > 0 && r.recordedAt == request.time
+        && customer.get('lastReceiptId', '') != id && getAfter(accountPath).data.lastReceiptId == id;
+    }
+    match /transactions/{id} {
+      allow read: if staff();
+      allow create: if staff() && validReceipt(request.resource.data, id);
+    }
+  }
+}

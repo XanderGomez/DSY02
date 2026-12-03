@@ -1,9 +1,7 @@
-import { createCreditSession } from '../../services/credit.ts';
-import { createMemoryCreditStore } from './creditStore.ts';
-import type { StoreDirectory } from '../../../shared/contracts/staff';
+import { north, millard } from '../../src/shared/storeLocations.ts';
+import { createCreditSession } from '../../src/backend/services/credit.ts';
+import { createFixtureStore } from './fixtureStore.ts';
 
-const north = { id: 'north', name: 'North Location', address: '2311 N. 90th St., Omaha, NE 68134', phone: '(402) 399-9141' };
-const millard = { id: 'millard', name: 'Millard Location', address: '14616 W. Center Rd., Omaha, NE 68144', phone: '(402) 895-5653' };
 const jordan = { id: '1042', name: 'Jordan Davis' };
 const alex = { id: '1087', name: 'Alex Kim' };
 const morgan = { id: '1124', name: 'Morgan Lee' };
@@ -25,8 +23,8 @@ const visits = [
   { daysAgo: 0, customer: olivia, staff: jordan, location: north, kind: 'Trade in', amount: '42.50', item: 'The Legend of Zelda: Breath of the Wild', category: 'Video games', pos: '102841' },
 ] as const;
 
-export function createDemoSession(today = new Date()) {
-  const store = createMemoryCreditStore([]);
+export function buildSampleCredit(today = new Date()) {
+  const store = createFixtureStore([]);
   const credit = createCreditSession(store);
   for (const customer of [ava, noah, olivia]) credit.addCustomer(customer);
   for (const [index, visit] of visits.entries()) {
@@ -42,6 +40,5 @@ export function createDemoSession(today = new Date()) {
       item: visit.item, category: visit.category, posTransactionId: visit.pos, description: '',
     });
   }
-  const directory: StoreDirectory = { stores: [north, millard], employees: [jordan, alex, morgan] };
-  return { credit, directory };
+  return credit.snapshot();
 }

@@ -66,7 +66,6 @@ function ManagerPage({ trades }: { trades: Trade[] }) {
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-800">Manager</p>
               <a href="#/manager/analytics" className="float-right rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">Explore analytics →</a>
               <h1 className="mt-1 text-xl font-semibold tracking-tight text-emerald-950 sm:text-2xl">Trade activity</h1>
-              <p className="mt-1 text-xs text-stone-500">Sample activity and trades completed during this session.</p>
             </div>
             <div aria-label="Summary period" className="inline-flex self-start rounded-lg border border-emerald-200 bg-white p-1 sm:self-auto" role="group">
               {(['Today', 'Last 7 days'] as const).map((option) => (

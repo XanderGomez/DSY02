@@ -1,8 +1,8 @@
-import { balanceAfterTrade } from '../../domain/rules/credit.ts';
-import type { CreditSnapshot, Customer } from '../../../shared/contracts/credit';
-import type { CreditStore } from '../interfaces/creditStore';
+import { balanceAfterTrade } from '../../src/backend/domain/rules/credit.ts';
+import type { CreditSnapshot, Customer } from '../../src/shared/contracts/credit';
+import type { CreditStore } from '../../src/backend/storage/interfaces/creditStore';
 
-export function createMemoryCreditStore(customers: Customer[]): CreditStore {
+export function createFixtureStore(customers: Customer[]): CreditStore {
   let state: CreditSnapshot = { customers: structuredClone(customers), transactions: [] };
   return {
     snapshot: () => structuredClone(state),

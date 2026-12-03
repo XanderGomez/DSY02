@@ -37,7 +37,6 @@ export default function ManagerAnalytics({ trades }: { trades: Trade[] }) {
     <p className="text-xs font-semibold uppercase tracking-widest text-emerald-800">Manager / Analytics</p>
     <h1 className="mt-2 text-3xl font-semibold text-emerald-950">Understand your trade activity</h1>
     <p className="mt-2 text-sm text-stone-600">Follow credit movement, spot busy categories, and open the receipt behind every transaction.</p>
-    <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">Includes demo trades and new transactions from this session.</p>
     <section aria-label="Analytics filters" className={`${panel} mt-5`}>
       <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <label className="text-xs font-medium">From<input type="date" className={field} value={filters.start} onChange={(e) => set('start', e.target.value)} /></label>

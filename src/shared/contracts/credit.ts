@@ -33,6 +33,6 @@ export type CreditSnapshot = { customers: Customer[]; transactions: RecordedTrad
 
 export interface CreditSession {
   snapshot(): CreditSnapshot;
-  addCustomer(customer: Omit<Customer, 'balanceCents'>): void;
-  recordTrade(input: TradeRequest): void;
+  addCustomer(customer: Omit<Customer, 'balanceCents'>): void | Promise<void>;
+  recordTrade(input: TradeRequest): void | Promise<void>;
 }

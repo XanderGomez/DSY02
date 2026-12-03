@@ -7,7 +7,7 @@ type CustomerSearchProps = {
   query: string;
   onQueryChange: (query: string) => void;
   onSelectCustomer: (customer: Customer) => void;
-  onCreateCustomer: (customer: Customer) => void;
+  onCreateCustomer: (customer: Customer) => Promise<void>;
 };
 
 function SearchIcon() {
@@ -21,6 +21,7 @@ function SearchIcon() {
 
 function CustomerSearch({ customers, query, onQueryChange, onSelectCustomer, onCreateCustomer }: CustomerSearchProps) {
   const [isCreating, setIsCreating] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [createError, setCreateError] = useState('');
 
   const matchingCustomers = useMemo(() => {
@@ -46,8 +47,9 @@ function CustomerSearch({ customers, query, onQueryChange, onSelectCustomer, onC
     onQueryChange(value);
   }
 
-  function handleCreateCustomer(event: FormEvent<HTMLFormElement>) {
+  async function handleCreateCustomer(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (saving) return;
     const formData = new FormData(event.currentTarget);
     const phone = String(formData.get('phone')).trim();
     const normalizedPhone = phone.replace(/\D/g, '');
@@ -70,10 +72,17 @@ function CustomerSearch({ customers, query, onQueryChange, onSelectCustomer, onC
       balanceCents: 0,
     };
 
-    onQueryChange(phone);
+    setSaving(true);
     setCreateError('');
-    setIsCreating(false);
-    onCreateCustomer(customer);
+    try {
+      await onCreateCustomer(customer);
+      onQueryChange(phone);
+      setIsCreating(false);
+    } catch (cause) {
+      setCreateError(cause instanceof Error ? cause.message : 'Could not create account.');
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -255,7 +264,7 @@ function CustomerSearch({ customers, query, onQueryChange, onSelectCustomer, onC
                 </button>
                 <button
                   className="rounded-md bg-emerald-800 px-4 py-2.5 text-sm font-medium text-white hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
-                  type="submit"
+                  type="submit" disabled={saving}
                 >
                   Create account
                 </button>

@@ -40,6 +40,7 @@ export default [
       'src/backend/**/*.ts',
       'config/**/*.ts',
       'forge.config.ts',
+      'scripts/**/*.mjs',
       'eslint.config.mjs',
       'tests/**/*.{js,mjs,cjs,ts}',
     ],

@@ -3,7 +3,7 @@ import type { CustomerAccountDetails } from '../customers/CustomerAccount';
 
 export type TradePageProps = {
   customer: CustomerAccountDetails;
-  onSubmit: (fields: TradeFields) => void;
+  onSubmit: (fields: TradeFields) => Promise<void>;
 };
 
 export default function TradeAccountContext({ customer }: Pick<TradePageProps, 'customer'>) {

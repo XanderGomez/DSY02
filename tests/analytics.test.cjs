@@ -2,8 +2,8 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { filterTrades, summarize } = require('../src/renderer/features/manager/analytics.ts');
 const { toDisplayTrade } = require('../src/renderer/features/transactions/transactions.ts');
-const { createDemoSession } = require('../src/backend/storage/memory/demoSession.ts');
-const trades = createDemoSession(new Date(2026, 10, 12, 12)).credit.snapshot().transactions.map(toDisplayTrade);
+const { buildSampleCredit } = require('../scripts/fixtures/sampleCredit.ts');
+const trades = buildSampleCredit(new Date(2026, 10, 12, 12)).transactions.map(toDisplayTrade);
 const all = { start: '2026-11-06', end: '2026-11-12', store: '', employee: '', kind: '', category: '' };
 
 test('ledger totals include both directions and reconcile', () => {
