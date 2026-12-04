@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react';
 import TradeAccountContext, { type TradePageProps } from './TradeAccountContext';
+import AmountInput from './AmountInput';
 import { rankTradeCategories, type CategoryTradeCounts } from './tradeCategories';
 
 const fieldClass = 'mt-2 block w-full rounded-md border border-emerald-200 bg-white px-3 py-3 text-sm outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20';
@@ -76,7 +77,7 @@ export default function TradeOutPage({ customer, onSubmit, categoryTradeCounts }
           <label className="mt-5 block text-sm font-medium text-emerald-950" htmlFor="trade-description">Description / notes <span className="font-normal text-stone-500">(optional)</span></label>
           <textarea id="trade-description" className={fieldClass} rows={3} maxLength={2000} placeholder="Edition, condition, or other details about the trade" value={description} onChange={(event) => { setDescription(event.target.value); clearSelection(); }} />
           <label className="mt-5 block text-sm font-medium text-emerald-950" htmlFor="trade-amount">Agreed trade amount (USD) <span className="text-red-700">*</span></label>
-          <input id="trade-amount" className={`${fieldClass} max-w-xs`} type="text" inputMode="decimal" required placeholder="0.00" aria-describedby="trade-amount-help" value={amount} onChange={(event) => { setAmount(event.target.value); clearSelection(); }} />
+          <AmountInput id="trade-amount" describedBy="trade-amount-help" value={amount} onChange={(value) => { setAmount(value); clearSelection(); }} />
           <p id="trade-amount-help" className="mt-2 text-xs text-stone-600">Enter the employee-determined amount in dollars and cents.</p>
           <label className="mt-5 block text-sm font-medium text-emerald-950" htmlFor="trade-pos-transaction-id">POS transaction ID <span className="text-red-700">*</span></label>
           <input id="trade-pos-transaction-id" name="posTransactionId" className={fieldClass} type="text" required maxLength={200} placeholder="Enter the related POS transaction ID" aria-describedby="trade-pos-transaction-id-help" value={posTransactionId} onChange={(event) => { setPosTransactionId(event.target.value); clearSelection(); }} />
