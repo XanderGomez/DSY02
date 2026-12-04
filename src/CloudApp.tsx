@@ -15,7 +15,7 @@ import AppRouter from './renderer/app/AppRouter';
 
 type CloudProps = { auth: Auth; db: Firestore };
 
-function StaffSession({ db, auth, uid, store, onLogout }: CloudProps & { uid: string; store: StoreLocation; onLogout: () => void }) {
+function StaffSession({ db, auth, uid, store }: CloudProps & { uid: string; store: StoreLocation }) {
   const backend = useMemo(() => createFirestoreCreditStore(db, uid), [db, uid]);
   const credit = useMemo(() => createCreditSession(backend.store), [backend]);
   const [employee, setEmployee] = useState<Employee | null>(null);
@@ -37,7 +37,7 @@ function StaffSession({ db, auth, uid, store, onLogout }: CloudProps & { uid: st
     void load().catch((cause: Error) => { if (active) setError(cause.message); });
     return () => { active = false; stop?.(); };
   }, [db, uid, backend]);
-  const logout = () => { void signOut(auth).then(onLogout).catch(() => setError('Could not sign out. Please retry.')); };
+  const logout = () => { void signOut(auth).catch(() => setError('Could not sign out. Please retry.')); };
   if (error || !employee || !snapshot) return <main className="mx-auto mt-12 max-w-md p-6">
     <p role={error ? 'alert' : 'status'}>{error || 'Loading shared store records…'}</p>
     <button className="mt-4 underline" onClick={logout}>Sign out</button>
@@ -77,7 +77,7 @@ export default function CloudApp() {
     return () => window.removeEventListener('hashchange', sync);
   }, [store, uid]);
 
-  if (store && uid && cloud) return <StaffSession {...cloud} uid={uid} key={uid} store={store} onLogout={() => setStore(null)} />;
+  if (store && uid && cloud) return <StaffSession {...cloud} uid={uid} key={uid} store={store} />;
   return <div className="min-h-screen bg-[#e6f0e5] text-stone-900">
     <AppHeader store={store} employee={null} backLabel={store ? 'Back to store selection' : undefined}
       onBack={store ? () => setStore(null) : undefined} />
