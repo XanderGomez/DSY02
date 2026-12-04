@@ -75,9 +75,13 @@ the HTML entry point retain their conventional root locations. Generated output
 
 ## Using the app
 
-Run `npm start` for Electron or `npm run preview` for the browser. Both commands refresh the staff picker from Firebase before opening the app. Choose North or Millard, sign in with an approved Firebase account, and search for a customer or create one. Trade-ins and trade-outs update the shared account and add a receipt. Both stores use the same Firestore database, including after an app restart.
+Run `npm start` for Electron or `npm run preview` for the browser. Choose a store and sign in with your employee email and password. Trade-ins and trade-outs update the shared account and add a receipt. Every active employee can work at every store, and all stores use the same customer balances. Logout keeps the selected store.
 
-Follow the [app and console walkthrough](docs/backend/firebase.md#watch-a-trade-in-the-app-and-in-firebase-console) to verify a $25 trade-in and a $10 redemption. The optional one-time seed in the same guide adds sample customers for the video.
+Managers have a private navigation entry for analytics and **Manage employees, categories and stores**. They can create employee accounts, edit names/roles, send password-reset emails, deactivate access, and maintain the shared catalog. This works on Firebase Spark without Cloud Functions or administrator credentials in the app. Employee login no longer requires a synced directory or Google Cloud CLI.
+
+**Before running this version against the existing demo, follow [the migration steps](docs/backend/firebase.md#update-the-existing-demo).** They add staff roles, active flags, unique employee-ID reservations, and the updated rules/catalog. The same guide covers a fresh sponsor-owned project, packaging, account recovery, and Spark limitations.
+
+Follow the [verification walkthrough](docs/backend/firebase.md#verification) to verify shared balances and manager permissions. The optional one-time seed in the same guide adds sample customers for the video.
 
 ### Manager analytics
 

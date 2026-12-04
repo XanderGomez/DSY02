@@ -1,15 +1,26 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { backDestination, parseRoute, routePath } = require('../src/renderer/app/routes.ts');
+const { authorizeRoute, backDestination, parseRoute, routePath } = require('../src/renderer/app/routes.ts');
 
 test('all pages round-trip through hash URLs', () => {
   const routes = [
-    { page: 'store' }, { page: 'login' }, { page: 'search' }, { page: 'manager' }, { page: 'analytics' }, { page: 'history' },
+    { page: 'store' }, { page: 'login' }, { page: 'search' }, { page: 'manager' }, { page: 'analytics' }, { page: 'history' }, { page: 'management' },
     { page: 'account', customerId: 1 },
     { page: 'trade-in', customerId: 2 },
     { page: 'trade-out', customerId: 3 },
   ];
   for (const route of routes) assert.deepEqual(parseRoute(`#${routePath(route)}`), route);
+});
+
+test('employees cannot enter any manager page through a direct URL', () => {
+  for (const hash of ['#/manager', '#/manager/history', '#/manager/analytics', '#/manager/settings']) {
+    const route = parseRoute(hash);
+    assert.deepEqual(authorizeRoute(route, 'employee'), { page: 'search' });
+    assert.deepEqual(authorizeRoute(route, undefined), { page: 'search' });
+    assert.deepEqual(authorizeRoute(route, 'manager'), route);
+  }
+  assert.deepEqual(backDestination({ page: 'management' }).route, { page: 'manager' });
+  assert.deepEqual(authorizeRoute({ page: 'trade-in', customerId: 42 }, 'employee'), { page: 'trade-in', customerId: 42 });
 });
 
 test('trade back navigation preserves the customer, including direct links', () => {

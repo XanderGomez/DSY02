@@ -21,7 +21,7 @@ export default function AppHeader({ store, employee, backLabel, onBack, onLogout
         </span>
         {employee ? (
           <nav aria-label="Staff navigation" className="flex shrink-0 items-center gap-1">
-            <button type="button" onClick={onManager} aria-current={isManagerPage ? 'page' : undefined} className="min-h-11 rounded-md px-3 py-2 text-sm text-emerald-100 hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-lime-300">Manager</button>
+            {onManager && <button type="button" onClick={onManager} aria-current={isManagerPage ? 'page' : undefined} className="min-h-11 rounded-md px-3 py-2 text-sm text-emerald-100 hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-lime-300">Manager</button>}
             <button type="button" onClick={onLogout} className="min-h-11 rounded-md border border-emerald-700 px-3 py-2 text-sm font-medium hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-lime-300">Log out</button>
           </nav>
         ) : <span className="text-sm text-emerald-100">Staff login</span>}

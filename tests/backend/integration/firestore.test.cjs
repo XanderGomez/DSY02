@@ -26,19 +26,29 @@ test('two staff clients share receipts and cannot overspend the same balance', {
     await assert.rejects(getDocFromServer(doc(db, 'customers/1')), { code: 'permission-denied' });
     const res = await fetch(`http://${host}/v1/projects/${projectId}/databases/(default)/documents/staff/${user.uid}`, {
       method: 'PATCH', headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' },
-      body: JSON.stringify({ fields: { id: { stringValue: identity.id }, name: { stringValue: identity.name } } }),
+      body: JSON.stringify({ fields: { id: { stringValue: identity.id }, name: { stringValue: identity.name }, role: { stringValue: 'employee' }, active: { booleanValue: true } } }),
     });
     assert.ok(res.ok, await res.text());
     const backend = createFirestoreCreditStore(db, user.uid);
-    sessions.push({ credit: createCreditSession(backend.store), backend, store, db });
+    sessions.push({ credit: createCreditSession(backend.store), backend, store, db, storeId: store === 'North Location' ? 'north' : 'millard' });
   }
   const [north, millard] = sessions;
+  for (const [path, fields] of [
+    ['stores/north', { name: { stringValue: 'North Location' }, active: { booleanValue: true } }],
+    ['stores/millard', { name: { stringValue: 'Millard Location' }, active: { booleanValue: true } }],
+    ['categories/test-dice', { name: { stringValue: 'Dice' }, active: { booleanValue: true }, order: { integerValue: '0' } }],
+  ]) {
+    const response = await fetch(`http://${host}/v1/projects/${projectId}/databases/(default)/documents/${path}`, {
+      method: 'PATCH', headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' }, body: JSON.stringify({ fields }),
+    });
+    assert.ok(response.ok, await response.text());
+  }
   const id = Date.now();
   await north.credit.addCustomer({ id, name: 'Demo', email: '', phone: '555-0100' });
-  const trade = { customerId: id, kind: 'Trade in', amount: '25', posTransactionId: '001', category: 'Dice', item: 'Dice', description: '', employeeId: identity.id, employee: identity.name, store: north.store };
+  const trade = { customerId: id, kind: 'Trade in', amount: '25', posTransactionId: '001', category: 'Dice', categoryId: 'test-dice', item: 'Dice', description: '', employeeId: identity.id, employee: identity.name, store: north.store, storeId: north.storeId };
   await north.credit.recordTrade(trade);
-  const outcomes = await Promise.allSettled(sessions.map(({ credit, store }) =>
-    credit.recordTrade({ ...trade, kind: 'Trade out', amount: '20', posTransactionId: '002', store })));
+  const outcomes = await Promise.allSettled(sessions.map(({ credit, store, storeId }) =>
+    credit.recordTrade({ ...trade, kind: 'Trade out', amount: '20', posTransactionId: '002', store, storeId })));
   assert.equal(outcomes.filter((r) => r.status === 'fulfilled').length, 1);
   assert.match(outcomes.find((r) => r.status === 'rejected').reason.message, /Available credit/);
   assert.equal((await getDocFromServer(doc(millard.db, 'customers', String(id)))).data().balanceCents, 500);

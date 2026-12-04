@@ -1,23 +1,5 @@
-export const tradeCategories = [
-  'Trading cards',
-  'Magic: The Gathering',
-  'Pokémon',
-  'Yu-Gi-Oh!',
-  'Board games',
-  'Strategy games',
-  'Party games',
-  'Roleplaying games',
-  'Rulebooks',
-  'Dice',
-  'Miniatures',
-  'Figures',
-  'Paints & supplies',
-  'Accessories',
-  'Card sleeves',
-  'Storage',
-  'General',
-  'Video games',
-];
+import { tradeCategories } from '../../../shared/tradeCategories';
+export { tradeCategories };
 
 export type TradeDirection = 'in' | 'out';
 export type CategoryTradeCounts = Partial<Record<string, number>>;

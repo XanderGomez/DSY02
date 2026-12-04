@@ -5,10 +5,63 @@ service cloud.firestore {
       return /databases/$(database)/documents/staff/$(request.auth.uid);
     }
     function staff() {
-      return request.auth != null && exists(staffPath());
+      return request.auth != null && exists(staffPath()) && get(staffPath()).data.active == true
+        && get(staffPath()).data.role in ['employee', 'manager'];
+    }
+    function manager() {
+      return staff() && get(staffPath()).data.role == 'manager';
+    }
+    function validProfile(p) {
+      return p.keys().hasOnly(['id', 'name', 'email', 'role', 'active'])
+        && p.id is string && p.id.matches('^[0-9]{1,20}$')
+        && p.name is string && p.name.size() > 0 && p.name.size() <= 100
+        && p.email is string && p.email.size() > 3 && p.email.size() <= 254
+        && p.role in ['employee', 'manager'] && p.active is bool;
     }
     match /staff/{uid} {
-      allow get: if request.auth != null && request.auth.uid == uid;
+      allow get: if request.auth != null && (request.auth.uid == uid || manager());
+      allow list: if manager();
+      allow create: if manager() && uid != request.auth.uid && validProfile(request.resource.data)
+        && getAfter(/databases/$(database)/documents/employeeIds/$(request.resource.data.id)).data.uid == uid;
+      // A manager cannot deactivate or demote their own session.
+      allow update: if manager() && validProfile(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'role', 'active'])
+        && (uid != request.auth.uid || (request.resource.data.role == 'manager' && request.resource.data.active == true));
+    }
+    match /employeeIds/{id} {
+      allow read: if manager();
+      allow create: if manager() && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid is string
+        && getAfter(/databases/$(database)/documents/staff/$(request.resource.data.uid)).data.id == id;
+    }
+    match /stores/{id} {
+      // Only public store contact information lives here, for the pre-login store selector.
+      allow read: if true;
+      allow create, update: if manager()
+        && request.resource.data.keys().hasOnly(['name', 'address', 'phone', 'active'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+        && request.resource.data.address is string && request.resource.data.address.size() <= 300
+        && request.resource.data.phone is string && request.resource.data.phone.size() <= 40
+        && request.resource.data.active is bool;
+    }
+    match /categories/{id} {
+      allow read: if staff();
+      allow create, update: if manager()
+        && request.resource.data.keys().hasOnly(['name', 'active', 'order'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+        && request.resource.data.active is bool
+        && request.resource.data.order is int && request.resource.data.order >= 0 && request.resource.data.order <= 10000;
+    }
+    match /setup/catalog-v1 {
+      allow read: if manager();
+      allow create: if manager() && request.resource.data.keys().hasOnly(['initializedAt']) && request.resource.data.initializedAt == request.time;
+    }
+    match /managementLog/{id} {
+      allow read: if manager();
+      allow create: if manager() && request.resource.data.keys().hasOnly(['actorUid', 'action', 'target', 'recordedAt'])
+        && request.resource.data.actorUid == request.auth.uid && request.resource.data.recordedAt == request.time
+        && request.resource.data.action is string && request.resource.data.action.size() <= 100
+        && request.resource.data.target is string && request.resource.data.target.size() <= 128;
     }
     function receiptPath(id) {
       return /databases/$(database)/documents/transactions/$(id);
@@ -39,12 +92,16 @@ service cloud.firestore {
       let accountPath = customerPath(string(r.customerId));
       let customer = get(accountPath).data;
       let employee = get(staffPath()).data;
-      return r.keys().hasOnly(['id','customerId','account','employeeId','employee','staffUid','store','kind',
-          'amountCents','category','item','description','posTransactionId','recordedAt'])
+      return r.keys().hasOnly(['id','customerId','account','employeeId','employee','staffUid','store','storeId','kind',
+          'amountCents','category','categoryId','item','description','posTransactionId','recordedAt'])
         && r.id == id && r.customerId == customer.id && r.staffUid == request.auth.uid
         && r.employeeId == employee.id && r.employee == employee.name
         && r.account == (customer.name == '' ? customer.phone : customer.name)
-        && r.kind in ['Trade in','Trade out'] && r.store in ['North Location','Millard Location']
+        && r.kind in ['Trade in','Trade out'] && r.storeId is string && r.categoryId is string
+        && get(/databases/$(database)/documents/stores/$(r.storeId)).data.active == true
+        && r.store == get(/databases/$(database)/documents/stores/$(r.storeId)).data.name
+        && get(/databases/$(database)/documents/categories/$(r.categoryId)).data.active == true
+        && r.category == get(/databases/$(database)/documents/categories/$(r.categoryId)).data.name
         && r.item is string && r.item.size() > 0 && r.item.size() <= 200
         && r.category is string && r.category.size() > 0 && r.description is string && r.description.size() <= 2000
         && r.posTransactionId is string && r.posTransactionId.size() > 0 && r.posTransactionId.size() <= 200

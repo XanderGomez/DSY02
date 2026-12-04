@@ -1,12 +1,18 @@
 import type { Trade } from '../transactions/transactions';
 
 export type Filters = { start: string; end: string; store: string; employee: string; kind: string; category: string };
+export function dimensionKey(trade: Trade, key: 'store' | 'category' | 'employee' | 'kind'): string {
+  if (key === 'store') return trade.storeId ? `id:${trade.storeId}` : trade.store;
+  if (key === 'category') return trade.categoryId ? `id:${trade.categoryId}` : trade.category;
+  if (key === 'employee') return trade.employeeId;
+  return trade.kind;
+}
 export function filterTrades(trades: Trade[], filters: Filters): Trade[] {
   return trades.filter((trade) => trade.date >= filters.start && trade.date <= filters.end
-    && (!filters.store || trade.store === filters.store)
+    && (!filters.store || dimensionKey(trade, 'store') === filters.store)
     && (!filters.employee || trade.employeeId === filters.employee)
     && (!filters.kind || trade.kind === filters.kind)
-    && (!filters.category || trade.category === filters.category));
+    && (!filters.category || dimensionKey(trade, 'category') === filters.category));
 }
 export function summarize(trades: Trade[]) {
   // Work in cents so ledger totals do not accumulate floating-point rounding errors.

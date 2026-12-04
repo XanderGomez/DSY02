@@ -5,10 +5,13 @@ import CustomerAccount from '../features/customers/CustomerAccount';
 import TransactionHistory from '../features/transactions/TransactionHistory';
 import ManagerAnalytics from '../features/manager/ManagerAnalytics';
 import ManagerPage from '../features/manager/ManagerPage';
+import ManagementPage from '../features/manager/ManagementPage';
+import type { Management } from '../../backend/storage/firestore/management';
+import type { Firestore } from 'firebase/firestore';
 import TradeInPage from '../features/trades/TradeInPage';
 import TradeOutPage from '../features/trades/TradeOutPage';
-import { backDestination, parseRoute, routePath, type Route } from './routes';
-import type { Employee, StoreLocation } from '../../shared/contracts/staff';
+import { authorizeRoute, isManagerRoute, backDestination, parseRoute, routePath, type Route } from './routes';
+import type { StaffProfile, StoreLocation, TradeCategory } from '../../shared/contracts/staff';
 
 import type { CreditSession, CreditSnapshot, TradeFields, TradeRequest } from '../../shared/contracts/credit';
 import { toDisplayTrade } from '../features/transactions/transactions';
@@ -16,12 +19,16 @@ import { toDisplayTrade } from '../features/transactions/transactions';
 type RouterProps = {
   store: StoreLocation;
   credit: CreditSession;
-  employee: Employee;
+  employee: StaffProfile;
+  db: Firestore;
+  management: Management;
+  stores: StoreLocation[];
+  categories: TradeCategory[];
   snapshot: CreditSnapshot;
   logout: () => void;
 };
 
-export default function AppRouter({ store, credit, employee, snapshot, logout }: RouterProps) {
+export default function AppRouter({ store, credit, employee, snapshot, logout, db, management, stores, categories }: RouterProps) {
   const [hash, setHash] = useState(() => window.location.hash);
   const { customers, transactions } = snapshot;
   const trades = transactions.map(toDisplayTrade);
@@ -30,8 +37,8 @@ export default function AppRouter({ store, credit, employee, snapshot, logout }:
   const selectedCustomer = requestedRoute && 'customerId' in requestedRoute
     ? customers.find(({ id }) => id === requestedRoute.customerId)
     : undefined;
-  const route: Route = !requestedRoute || requestedRoute.page === 'login' || requestedRoute.page === 'store' || ('customerId' in requestedRoute && !selectedCustomer)
-    ? { page: 'search' } : requestedRoute;
+  const route: Route = authorizeRoute(!requestedRoute || requestedRoute.page === 'login' || requestedRoute.page === 'store' || ('customerId' in requestedRoute && !selectedCustomer)
+    ? { page: 'search' } : requestedRoute, employee.role);
   const path = routePath(route);
 
   function navigate(next: Route) {
@@ -50,7 +57,7 @@ export default function AppRouter({ store, credit, employee, snapshot, logout }:
       window.history.replaceState(null, '', `#${path}`);
       setHash(`#${path}`);
     }
-    const titles = { store: 'Choose your store', login: 'Staff login', search: 'Find a customer', manager: 'Trade activity', analytics: 'Trade analytics', history: 'Transaction history', account: 'Customer account', 'trade-in': 'Trade in', 'trade-out': 'Trade out' };
+    const titles = { store: 'Choose your store', login: 'Staff login', search: 'Find a customer', manager: 'Recent analytics', management: 'Manage your stores', analytics: 'Trade analytics', history: 'Transaction history', account: 'Customer account', 'trade-in': 'Trade in', 'trade-out': 'Trade out' };
     document.title = `${titles[route.page]} | Dragon's Lair`;
     window.scrollTo(0, 0);
     const heading = document.querySelector('h1');
@@ -60,19 +67,21 @@ export default function AppRouter({ store, credit, employee, snapshot, logout }:
 
   const back = backDestination(route);
   let content: ReactNode;
-  if (route.page === 'history') {
+  if (route.page === 'management') {
+    content = <ManagementPage db={db} management={management} employee={employee} stores={stores} categories={categories} />;
+  } else if (route.page === 'history') {
     content = <TransactionHistory trades={trades} />;
   } else if (route.page === 'analytics') {
-    content = <ManagerAnalytics trades={trades} />;
+    content = <ManagerAnalytics trades={trades} stores={stores} categories={categories} />;
   } else if (route.page === 'manager') {
     content = <ManagerPage trades={trades} />;
   } else if (selectedCustomer && 'customerId' in route) {
     const submit = async (kind: TradeRequest['kind'], fields: TradeFields) => {
-      await credit.recordTrade({ ...fields, kind, customerId: selectedCustomer.id, store: store.name, employee: employee.name, employeeId: employee.id });
+      await credit.recordTrade({ ...fields, kind, customerId: selectedCustomer.id, store: store.name, storeId: store.id, employee: employee.name, employeeId: employee.id });
       navigate({ page: 'account', customerId: selectedCustomer.id });
     };
-    if (route.page === 'trade-in') content = <TradeInPage onSubmit={(fields) => submit('Trade in', fields)} key={selectedCustomer.id} customer={selectedCustomer} />;
-    else if (route.page === 'trade-out') content = <TradeOutPage onSubmit={(fields) => submit('Trade out', fields)} key={selectedCustomer.id} customer={selectedCustomer} />;
+    if (route.page === 'trade-in') content = <TradeInPage categories={categories.filter((category) => category.active)} onSubmit={(fields) => submit('Trade in', fields)} key={selectedCustomer.id} customer={selectedCustomer} />;
+    else if (route.page === 'trade-out') content = <TradeOutPage categories={categories.filter((category) => category.active)} onSubmit={(fields) => submit('Trade out', fields)} key={selectedCustomer.id} customer={selectedCustomer} />;
     else content = (
       <CustomerAccount customer={selectedCustomer} trades={trades.filter((trade) => trade.customerId === selectedCustomer.id)}
         onTradeIn={() => navigate({ page: 'trade-in', customerId: selectedCustomer.id })}
@@ -88,10 +97,10 @@ export default function AppRouter({ store, credit, employee, snapshot, logout }:
   }
   return (
     <div className="min-h-screen bg-[#e6f0e5] text-stone-900">
-      <AppHeader store={store} employee={employee} isManagerPage={route.page === 'manager' || route.page === 'analytics' || route.page === 'history'}
+      <AppHeader store={store} employee={employee} isManagerPage={isManagerRoute(route)}
         backLabel={back?.label}
         onBack={back ? () => navigate(back.route) : undefined}
-        onManager={() => navigate({ page: 'manager' })}
+        onManager={employee.role === 'manager' ? () => navigate({ page: 'manager' }) : undefined}
         onLogout={logout} />
       {content}
     </div>
