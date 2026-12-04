@@ -174,7 +174,7 @@ function ManagerPage({ trades }: { trades: Trade[] }) {
                     <th className="px-3 py-2">Store</th>
                     <th className="px-3 py-2">Category</th>
                     <th className="px-3 py-2">Credit</th>
-                    <th className="py-2 pl-3">Time</th>
+                    <th className="py-2 pl-3">Date / time</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-emerald-100">
@@ -204,7 +204,7 @@ function ManagerPage({ trades }: { trades: Trade[] }) {
                       <td className="px-3 py-2 text-stone-600">{trade.store}</td>
                       <td className="px-3 py-2 text-stone-600">{trade.category}</td>
                       <td className={`px-3 py-2 font-medium tabular-nums ${trade.kind === 'Trade in' ? 'text-emerald-800' : 'text-red-700'}`}>{trade.kind === 'Trade in' ? '+' : '−'}{currency.format(trade.amount)}</td>
-                      <td className="py-2 pl-3 text-stone-500">{trade.time}</td>
+                      <td className="whitespace-nowrap py-2 pl-3 text-stone-500">{trade.date === localDate(today) ? trade.time : trade.date}</td>
                     </tr>
                   ))}
                 </tbody>
