@@ -1,3 +1,8 @@
+/**
+ * @file TradeOutPage.tsx
+ * @brief Source module for trades functionality.
+ */
+
 import { useRef, useState, type FormEvent } from 'react';
 import TradeAccountContext, { type TradePageProps } from './TradeAccountContext';
 import AmountInput from './AmountInput';
@@ -9,6 +14,11 @@ function filterClass(selected: boolean) {
   return `min-h-11 rounded-md border px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${selected ? 'border-emerald-800 bg-emerald-800 text-white' : 'border-emerald-200 bg-white text-emerald-950 hover:bg-emerald-100'}`;
 }
 
+/**
+ * TradeOutPage provides a React UI component.
+ * @param props Input values and callbacks; see the function signature.
+ * @return The rendered React element.
+ */
 export default function TradeOutPage({ customer, onSubmit, categories, categoryTradeCounts = {} }: TradePageProps & { categoryTradeCounts?: CategoryTradeCounts }) {
   const [category, setCategory] = useState('');
   const [showMoreCategories, setShowMoreCategories] = useState(false);
@@ -24,10 +34,19 @@ export default function TradeOutPage({ customer, onSubmit, categories, categoryT
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const submitted = useRef(false);
+/**
+ * @brief clearSelection provides the implementation of this operation.
+ * @return The operation result or a resolved UI element.
+ */
   function clearSelection() {
     setError('');
   }
 
+/**
+ * @brief submitTrade provides the implementation of this operation.
+ * @param event Input value or dependency used by submitTrade.
+ * @return The operation result or a resolved UI element.
+ */
   async function submitTrade(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitted.current) return;
@@ -43,6 +62,10 @@ export default function TradeOutPage({ customer, onSubmit, categories, categoryT
     }
   }
 
+/**
+ * @brief resetForm provides the implementation of this operation.
+ * @return The operation result or a resolved UI element.
+ */
   function resetForm() {
     setCategory('');
     setShowMoreCategories(false);

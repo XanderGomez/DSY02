@@ -1,3 +1,8 @@
+/**
+ * @file TradeInPage.tsx
+ * @brief Source module for trades functionality.
+ */
+
 import { useRef, useState, type FormEvent } from 'react';
 import TradeAccountContext, { type TradePageProps } from './TradeAccountContext';
 import AmountInput from './AmountInput';
@@ -5,10 +10,20 @@ import { type CategoryTradeCounts } from './tradeCategories';
 
 const fieldClass = 'mt-2 block w-full rounded-md border border-emerald-200 bg-white px-3 py-3 text-sm outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20';
 const buttonClass = 'rounded-md bg-emerald-800 px-4 py-2.5 text-sm font-medium text-white hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800';
+/**
+ * @brief filterClass performs a documented application operation.
+ * @param selected Input value used or supplied to filterClass.
+ * @return The operation-specific result, UI output, or no value as defined by the signature.
+ */
 function filterClass(selected: boolean) {
   return `min-h-11 rounded-md border px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${selected ? 'border-emerald-800 bg-emerald-800 text-white' : 'border-emerald-200 bg-white text-emerald-950 hover:bg-emerald-100'}`;
 }
 
+/**
+ * TradeInPage provides a React UI component.
+ * @param props Input values and callbacks; see the function signature.
+ * @return The rendered React element.
+ */
 export default function TradeInPage({ customer, onSubmit, categories, categoryTradeCounts = {} }: TradePageProps & { categoryTradeCounts?: CategoryTradeCounts }) {
   const [category, setCategory] = useState('');
   const [showMoreCategories, setShowMoreCategories] = useState(false);
@@ -24,10 +39,19 @@ export default function TradeInPage({ customer, onSubmit, categories, categoryTr
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const submitted = useRef(false);
+/**
+ * @brief clearSelection provides the implementation of this operation.
+ * @return The operation result or a resolved UI element.
+ */
   function clearSelection() {
     setError('');
   }
 
+/**
+ * @brief submitTrade provides the implementation of this operation.
+ * @param event Input value or dependency used by submitTrade.
+ * @return The operation result or a resolved UI element.
+ */
   async function submitTrade(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitted.current) return;
@@ -43,6 +67,10 @@ export default function TradeInPage({ customer, onSubmit, categories, categoryTr
     }
   }
 
+/**
+ * @brief resetForm provides the implementation of this operation.
+ * @return The operation result or a resolved UI element.
+ */
   function resetForm() {
     setCategory('');
     setShowMoreCategories(false);

@@ -1,3 +1,8 @@
+/**
+ * @file ManagerPage.tsx
+ * @brief Source module for manager functionality.
+ */
+
 import { useState } from 'react';
 
 import { localDate, type Trade } from '../transactions/transactions';
@@ -25,6 +30,10 @@ function StatCard({
   );
 }
 
+/**
+ * @brief ManagerPage provides the implementation of this operation.
+ * @return The operation result or a resolved UI element.
+ */
 function ManagerPage({ trades }: { trades: Trade[] }) {
   const [period, setPeriod] = useState<'Today' | 'Last 7 days'>('Today');
   const [employeeIdInput, setEmployeeIdInput] = useState('');

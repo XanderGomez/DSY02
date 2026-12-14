@@ -1,3 +1,8 @@
+/**
+ * @file AppHeader.tsx
+ * @brief Source module for components functionality.
+ */
+
 import type { Employee, StoreLocation } from '../../shared/contracts/staff';
 import { storeBanner } from '../features/session/session';
 
@@ -11,6 +16,11 @@ type AppHeaderProps = {
   isManagerPage?: boolean;
 };
 
+/**
+ * AppHeader provides a React UI component.
+ * @param props Input values and callbacks; see the function signature.
+ * @return The rendered React element.
+ */
 export default function AppHeader({ store, employee, backLabel, onBack, onLogout, onManager, isManagerPage }: AppHeaderProps) {
   return (
     <header className="sticky top-0 z-10">

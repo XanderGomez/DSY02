@@ -1,3 +1,8 @@
+/**
+ * @file tradeCategories.ts
+ * @brief Source module for shared functionality.
+ */
+
 export const tradeCategories = [
   'Trading cards',
   'Magic: The Gathering',

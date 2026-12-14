@@ -1,3 +1,8 @@
+/**
+ * @file AppRouter.tsx
+ * @brief Hash routing and page composition for signed-in employees.
+ */
+
 import { useEffect, useState, type ReactNode } from 'react';
 import CustomerSearch from '../features/customers/CustomerSearch';
 import AppHeader from '../components/AppHeader';
@@ -28,6 +33,16 @@ type RouterProps = {
   logout: () => void;
 };
 
+/**
+ * Renders the route-selected application page and shared navigation header.
+ * @param props Store, employee, snapshot, storage, and navigation dependencies.
+ * @return The active route's React UI.
+ */
+/**
+ * AppRouter provides a React UI component.
+ * @param props Input values and callbacks; see the function signature.
+ * @return The rendered React element.
+ */
 export default function AppRouter({ store, credit, employee, snapshot, logout, db, management, stores, categories }: RouterProps) {
   const [hash, setHash] = useState(() => window.location.hash);
   const { customers, transactions } = snapshot;
@@ -41,6 +56,11 @@ export default function AppRouter({ store, credit, employee, snapshot, logout, d
     ? { page: 'search' } : requestedRoute, employee.role);
   const path = routePath(route);
 
+/**
+ * @brief navigate provides the implementation of this operation.
+ * @param next Input value or dependency used by navigate.
+ * @return The operation result or a resolved UI element.
+ */
   function navigate(next: Route) {
     window.location.hash = routePath(next);
     setHash(window.location.hash);
