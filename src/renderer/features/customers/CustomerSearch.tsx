@@ -1,3 +1,8 @@
+/**
+ * @file CustomerSearch.tsx
+ * @brief Source module for customers functionality.
+ */
+
 import { useMemo, useState, type FormEvent } from 'react';
 
 import type { CustomerAccountDetails as Customer } from './CustomerAccount';
@@ -10,6 +15,10 @@ type CustomerSearchProps = {
   onCreateCustomer: (customer: Customer) => Promise<void>;
 };
 
+/**
+ * @brief SearchIcon provides the implementation of this operation.
+ * @return The operation result or a resolved UI element.
+ */
 function SearchIcon() {
   return (
     <svg aria-hidden="true" className="size-5 shrink-0" fill="none" viewBox="0 0 24 24">
@@ -19,6 +28,14 @@ function SearchIcon() {
   );
 }
 
+/**
+ * @brief CustomerSearch provides the implementation of this operation.
+ * @param query Input value or dependency used by CustomerSearch.
+ * @param onQueryChange Input value or dependency used by CustomerSearch.
+ * @param onSelectCustomer Input value or dependency used by CustomerSearch.
+ * @param onCreateCustomer Input value or dependency used by CustomerSearch.
+ * @return The operation result or a resolved UI element.
+ */
 function CustomerSearch({ customers, query, onQueryChange, onSelectCustomer, onCreateCustomer }: CustomerSearchProps) {
   const [isCreating, setIsCreating] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -43,10 +60,20 @@ function CustomerSearch({ customers, query, onQueryChange, onSelectCustomer, onC
     });
   }, [customers, query]);
 
+/**
+ * @brief handleSearchChange provides the implementation of this operation.
+ * @param value Input value or dependency used by handleSearchChange.
+ * @return The operation result or a resolved UI element.
+ */
   function handleSearchChange(value: string) {
     onQueryChange(value);
   }
 
+/**
+ * @brief handleCreateCustomer provides the implementation of this operation.
+ * @param event Input value or dependency used by handleCreateCustomer.
+ * @return The operation result or a resolved UI element.
+ */
   async function handleCreateCustomer(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (saving) return;

@@ -1,3 +1,8 @@
+/**
+ * @file management.ts
+ * @brief Source module for firestore functionality.
+ */
+
 import { deleteApp, initializeApp } from 'firebase/app';
 import { connectAuthEmulator, createUserWithEmailAndPassword, deleteUser, initializeAuth, inMemoryPersistence, sendPasswordResetEmail, signOut, type Auth } from 'firebase/auth';
 import { collection, doc, getDocFromServer, runTransaction, serverTimestamp, writeBatch, type Firestore } from 'firebase/firestore';
@@ -5,13 +10,33 @@ import type { StaffProfile, StoreLocation, TradeCategory } from '../../../shared
 import { storeLocations } from '../../../shared/storeLocations.ts';
 import { tradeCategories } from '../../../shared/tradeCategories.ts';
 
+/**
+ * @brief Public data contract: NewEmployee.
+ */
 export type NewEmployee = { id: string; name: string; email: string; password: string; role: StaffProfile['role'] };
 
+/**
+ * @brief createManagement performs a documented application operation.
+ * @param db Input value used or supplied to createManagement.
+ * @param auth Input value used or supplied to createManagement.
+ * @return The operation-specific result, UI output, or no value as defined by the signature.
+ */
 export function createManagement(db: Firestore, auth: Auth) {
+/**
+ * @brief audit performs a documented application operation.
+ * @param action Input value used or supplied to audit.
+ * @param target Input value used or supplied to audit.
+ * @return The operation-specific result, UI output, or no value as defined by the signature.
+ */
   function audit(action: string, target: string) {
     return { actorUid: auth.currentUser?.uid ?? '', action, target, recordedAt: serverTimestamp() };
   }
 
+/**
+ * @brief addEmployee performs a documented application operation.
+ * @param input Input value used or supplied to addEmployee.
+ * @return The operation-specific result, UI output, or no value as defined by the signature.
+ */
   async function addEmployee(input: NewEmployee) {
     const id = input.id.trim();
     const name = input.name.trim();
@@ -55,6 +80,11 @@ export function createManagement(db: Firestore, auth: Auth) {
     }
   }
 
+/**
+ * @brief saveEmployee provides the implementation of this operation.
+ * @param profile Input value or dependency used by saveEmployee.
+ * @return The operation result or a resolved UI element.
+ */
   async function saveEmployee(profile: StaffProfile) {
     const batch = writeBatch(db);
     batch.update(doc(db, 'staff', profile.uid), { name: profile.name.trim(), role: profile.role, active: profile.active });
@@ -62,6 +92,11 @@ export function createManagement(db: Firestore, auth: Auth) {
     await batch.commit();
   }
 
+/**
+ * @brief saveCategory provides the implementation of this operation.
+ * @param category Input value or dependency used by saveCategory.
+ * @return The operation result or a resolved UI element.
+ */
   async function saveCategory(category: TradeCategory) {
     const batch = writeBatch(db);
     batch.set(doc(db, 'categories', category.id), { name: category.name.trim(), active: category.active, order: category.order });
@@ -69,6 +104,11 @@ export function createManagement(db: Firestore, auth: Auth) {
     await batch.commit();
   }
 
+/**
+ * @brief saveStore provides the implementation of this operation.
+ * @param store Input value or dependency used by saveStore.
+ * @return The operation result or a resolved UI element.
+ */
   async function saveStore(store: StoreLocation) {
     const batch = writeBatch(db);
     batch.set(doc(db, 'stores', store.id), { name: store.name.trim(), address: store.address.trim(), phone: store.phone.trim(), active: store.active === true });
@@ -76,6 +116,10 @@ export function createManagement(db: Firestore, auth: Auth) {
     await batch.commit();
   }
 
+/**
+ * @brief initializeCatalog provides the implementation of this operation.
+ * @return The operation result or a resolved UI element.
+ */
   async function initializeCatalog() {
     await runTransaction(db, async (tx) => {
       const marker = doc(db, 'setup', 'catalog-v1');
@@ -95,4 +139,7 @@ export function createManagement(db: Firestore, auth: Auth) {
     resetPassword: (email: string) => sendPasswordResetEmail(auth, email) };
 }
 
+/**
+ * @brief Public data contract: Management.
+ */
 export type Management = ReturnType<typeof createManagement>;

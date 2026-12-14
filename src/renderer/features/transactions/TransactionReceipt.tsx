@@ -1,5 +1,15 @@
+/**
+ * @file TransactionReceipt.tsx
+ * @brief Source module for transactions functionality.
+ */
+
 import type { Trade } from './transactions';
 const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+/**
+ * TransactionReceipt provides a React UI component.
+ * @param props Input values and callbacks; see the function signature.
+ * @return The rendered React element.
+ */
 export default function TransactionReceipt({ selectedTrade, onClose }: { selectedTrade: Trade; onClose: () => void }) {
   return (
               <section aria-labelledby="transaction-receipt-title" className="mx-auto mt-5 max-w-xl rounded-lg border border-emerald-200 bg-white p-5 shadow-sm" aria-live="polite">

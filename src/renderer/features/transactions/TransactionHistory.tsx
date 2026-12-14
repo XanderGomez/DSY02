@@ -1,9 +1,19 @@
+/**
+ * @file TransactionHistory.tsx
+ * @brief Source module for transactions functionality.
+ */
+
 import { useState } from 'react';
 import { searchTransactions, type Trade } from './transactions';
 import TransactionReceipt from './TransactionReceipt';
 
 const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 
+/**
+ * TransactionHistory provides a React UI component.
+ * @param props Input values and callbacks; see the function signature.
+ * @return The rendered React element.
+ */
 export default function TransactionHistory({ trades }: { trades: Trade[] }) {
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<Trade | null>(null);

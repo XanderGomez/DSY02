@@ -1,3 +1,8 @@
+/**
+ * @file creditStore.ts
+ * @brief Source module for firestore functionality.
+ */
+
 import { FirebaseError } from 'firebase/app';
 import {
   collection, doc, getDocFromServer, onSnapshot, query, orderBy, runTransaction, serverTimestamp,
@@ -7,6 +12,12 @@ import type { CreditSnapshot, Customer, RecordedTrade } from '../../../shared/co
 import type { CreditStore } from '../interfaces/creditStore';
 import { balanceAfterTrade } from '../../domain/rules/credit.ts';
 
+/**
+ * @brief createFirestoreCreditStore performs a documented application operation.
+ * @param db Input value used or supplied to createFirestoreCreditStore.
+ * @param uid Input value used or supplied to createFirestoreCreditStore.
+ * @return The operation-specific result, UI output, or no value as defined by the signature.
+ */
 export function createFirestoreCreditStore(db: Firestore, uid: string) {
   const customers = collection(db, 'customers');
   const receipts = collection(db, 'transactions');
@@ -55,6 +66,11 @@ export function createFirestoreCreditStore(db: Firestore, uid: string) {
     },
   };
 
+/**
+ * @brief listen provides the implementation of this operation.
+ * @param onChange Input value or dependency used by listen.
+ * @return The operation result or a resolved UI element.
+ */
   function listen(onChange: (snapshot: CreditSnapshot) => void, onError: (err: Error) => void) {
     let haveCustomers = false;
     let haveReceipts = false;

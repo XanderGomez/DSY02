@@ -1,6 +1,16 @@
+/**
+ * @file StoreSelection.tsx
+ * @brief Source module for session functionality.
+ */
+
 import type { StoreLocation } from '../../../shared/contracts/staff';
 import { storeBanner } from './session';
 
+/**
+ * StoreSelection provides a React UI component.
+ * @param props Input values and callbacks; see the function signature.
+ * @return The rendered React element.
+ */
 export default function StoreSelection({ stores, onSelect }: { stores: StoreLocation[]; onSelect: (store: StoreLocation) => void }) {
   return (
     <main className="px-4 pb-12 sm:px-6">

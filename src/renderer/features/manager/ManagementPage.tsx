@@ -1,3 +1,8 @@
+/**
+ * @file ManagementPage.tsx
+ * @brief Source module for manager functionality.
+ */
+
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { collection, doc, onSnapshot, type Firestore } from 'firebase/firestore';
 import type { Management } from '../../../backend/storage/firestore/management';
@@ -11,10 +16,20 @@ const emptyEmployee = { id: '', name: '', email: '', password: '', role: 'employ
 const emptyCategory = { id: '', name: '', order: 0, active: true };
 const emptyStore = { id: '', name: '', address: '', phone: '', active: true };
 
+/**
+ * @brief Label provides the implementation of this operation.
+ * @param children Input value or dependency used by Label.
+ * @return The operation result or a resolved UI element.
+ */
 function Label({ title, children }: { title: string; children: ReactNode }) {
   return <label className="block text-sm font-medium text-stone-700">{title}{children}</label>;
 }
 
+/**
+ * ManagementPage provides a React UI component.
+ * @param props Input values and callbacks; see the function signature.
+ * @return The rendered React element.
+ */
 export default function ManagementPage({ db, management, employee, stores, categories }: {
   db: Firestore; management: Management; employee: StaffProfile; stores: StoreLocation[]; categories: TradeCategory[];
 }) {
@@ -40,6 +55,11 @@ export default function ManagementPage({ db, management, employee, stores, categ
     return () => { stopStaff(); stopSetup(); };
   }, [db]);
 
+/**
+ * @brief perform provides the implementation of this operation.
+ * @param action Input value or dependency used by perform.
+ * @return The operation result or a resolved UI element.
+ */
   async function perform(action: () => Promise<unknown>, success: string) {
     if (busy) return;
     setBusy(true); setError(''); setMessage('');
@@ -48,6 +68,11 @@ export default function ManagementPage({ db, management, employee, stores, categ
     finally { setBusy(false); }
   }
 
+/**
+ * @brief savePerson provides the implementation of this operation.
+ * @param event Input value or dependency used by savePerson.
+ * @return The operation result or a resolved UI element.
+ */
   function savePerson(event: FormEvent) {
     event.preventDefault();
     if (editingUid && !person.active && !window.confirm(`Deactivate ${person.name}? They will lose access at every store. Their receipts will remain.`)) return;

@@ -7,6 +7,7 @@
   "private": true,
   "scripts": {
     "start": "electron-forge start",
+    "docs": "doxygen Doxyfile",
     "staff:sync": "node scripts/sync-staff.mjs",
     "package": "electron-forge package",
     "make": "electron-forge make",

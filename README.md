@@ -108,6 +108,11 @@ store credit here, rather than treating credit issuance as sales revenue.
 
 Validation: `npm run typecheck`, `npm run lint`, and `npm test`.
 
+## API documentation
+
+Install Doxygen, then run `npm run docs` to generate the repository API
+documentation in `docs/api/html`. Open `docs/api/html/index.html` in a browser.
+
 ### Transaction history
 
 The bottom of the manager page links to **View all transaction history**

@@ -1,6 +1,18 @@
+/**
+ * @file credit.ts
+ * @brief Coordinates credit-service workflows and storage operations.
+ */
+
 import type { CreditSession } from '../../shared/contracts/credit';
 import type { CreditStore } from '../storage/interfaces/creditStore';
 
+/**
+ * Creates a validated in-memory credit-session facade backed by storage.
+ * @param store Storage implementation used for snapshots and trade persistence.
+ * @param now Clock function used to stamp recorded trades.
+ * @return A CreditSession implementation for the application.
+ * @throws Error if a trade contains invalid fields or an invalid amount.
+ */
 export function createCreditSession(store: CreditStore, now = () => new Date()): CreditSession {
   return {
     snapshot: () => store.snapshot(),
