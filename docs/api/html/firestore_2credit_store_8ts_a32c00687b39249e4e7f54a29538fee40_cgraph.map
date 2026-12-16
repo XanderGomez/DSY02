@@ -1,0 +1,7 @@
+<map id="createFirestoreCreditStore" name="createFirestoreCreditStore">
+<area shape="rect" id="Node000001" title="createFirestoreCreditStore performs a documented application operation." alt="" coords="5,29,180,56"/>
+<area shape="poly" id="edge3_Node000001_Node000001" title=" " alt="" coords="58,29,53,21,57,11,70,5,93,3,116,5,130,14,125,14,115,10,92,8,72,10,61,15,58,20,64,29"/>
+<area shape="rect" id="Node000002" href="$backend_2domain_2rules_2credit_8ts.html#a62149d1bef0a1facd4636b6b8f063d77" title="Calculates a customer&#39;s balance after an approved trade." alt="" coords="228,29,355,56"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="180,40,215,43,209,43,180,45"/>
+<area shape="poly" id="edge2_Node000002_Node000002" title=" " alt="" coords="257,28,251,21,256,11,269,5,291,3,315,5,329,14,324,14,314,10,291,8,271,10,259,15,257,20,262,30"/>
+</map>

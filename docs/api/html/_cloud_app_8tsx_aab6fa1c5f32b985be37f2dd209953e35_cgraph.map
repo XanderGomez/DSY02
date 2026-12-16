@@ -1,0 +1,6 @@
+<map id="CloudApp" name="CloudApp">
+<area shape="rect" id="Node000001" title="Initializes Firebase&#45;backed application state and renders the active route." alt="" coords="5,29,84,56"/>
+<area shape="rect" id="Node000002" href="$client_8ts.html#a571c717c14646600ac4a1655f5e0d4bb" title="initializeCloud provides an application operation." alt="" coords="132,29,234,56"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="84,40,119,42,114,43,84,45"/>
+<area shape="poly" id="edge2_Node000002_Node000002" title=" " alt="" coords="158,28,154,21,157,11,167,5,183,3,200,5,210,15,205,14,198,10,183,8,169,10,161,14,160,20,163,30"/>
+</map>

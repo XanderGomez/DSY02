@@ -1,0 +1,7 @@
+<map id="balanceAfterTrade" name="balanceAfterTrade">
+<area shape="rect" id="Node000001" title="Calculates a customer&#39;s balance after an approved trade." alt="" coords="228,29,355,56"/>
+<area shape="poly" id="edge1_Node000001_Node000001" title=" " alt="" coords="324,14,314,10,291,8,271,10,259,15,257,20,262,30,257,28,251,21,256,11,269,5,291,3,315,5,329,14"/>
+<area shape="rect" id="Node000002" href="$firestore_2credit_store_8ts.html#a32c00687b39249e4e7f54a29538fee40" title="createFirestoreCreditStore performs a documented application operation." alt="" coords="5,29,180,56"/>
+<area shape="poly" id="edge2_Node000001_Node000002" title=" " alt="" coords="210,43,180,45,180,40,215,43"/>
+<area shape="poly" id="edge3_Node000002_Node000002" title=" " alt="" coords="125,14,115,10,92,8,72,10,61,15,58,20,64,29,58,29,53,21,57,11,70,5,93,3,116,5,130,14"/>
+</map>
