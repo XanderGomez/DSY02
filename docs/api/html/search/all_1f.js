@@ -1,0 +1,27 @@
+var searchData=
+[
+  ['—_20analyze_20credit_20activity_0',['FR-17 — Analyze credit activity',['../md_docs_2development_2requirements.html#autotoc_md46',1,'']]],
+  ['—_20authenticate_20staff_1',['FR-02 — Authenticate staff',['../md_docs_2development_2requirements.html#autotoc_md28',1,'']]],
+  ['—_20browse_20history_2',['FR-16 — Browse history',['../md_docs_2development_2requirements.html#autotoc_md45',1,'']]],
+  ['—_20capture_20trade_20details_3',['FR-08 — Capture trade details',['../md_docs_2development_2requirements.html#autotoc_md36',1,'']]],
+  ['—_20clear_20retry_20and_20retain_20records_4',['FR-13 — Clear, retry, and retain records',['../md_docs_2development_2requirements.html#autotoc_md41',1,'']]],
+  ['—_20create_20a_20customer_5',['FR-06 — Create a customer',['../md_docs_2development_2requirements.html#autotoc_md33',1,'']]],
+  ['—_20display_20account_20and_20balance_6',['FR-07 — Display account and balance',['../md_docs_2development_2requirements.html#autotoc_md34',1,'']]],
+  ['—_20game_20store_20credit_20system_7',['Functional Requirements — Game Store Credit System',['../md_docs_2development_2requirements.html',1,'']]],
+  ['—_20issue_20credit_8',['FR-11 — Issue credit',['../md_docs_2development_2requirements.html#autotoc_md39',1,'']]],
+  ['—_20keep_20trade_20categories_20broad_9',['FR-21 — Keep trade categories broad',['../md_docs_2development_2requirements.html#autotoc_md51',1,'']]],
+  ['—_20manage_20categories_20and_20stores_10',['FR-19 — Manage categories and stores',['../md_docs_2development_2requirements.html#autotoc_md49',1,'']]],
+  ['—_20manage_20staff_11',['FR-18 — Manage staff',['../md_docs_2development_2requirements.html#autotoc_md48',1,'']]],
+  ['—_20redeem_20credit_12',['FR-12 — Redeem credit',['../md_docs_2development_2requirements.html#autotoc_md40',1,'']]],
+  ['—_20restrict_20manager_20access_13',['FR-03 — Restrict manager access',['../md_docs_2development_2requirements.html#autotoc_md29',1,'']]],
+  ['—_20search_20available_20categories_14',['FR-23 — Search available categories',['../md_docs_2development_2requirements.html#autotoc_md53',1,'']]],
+  ['—_20search_20for_20customers_15',['FR-05 — Search for customers',['../md_docs_2development_2requirements.html#autotoc_md32',1,'']]],
+  ['—_20select_20an_20active_20store_16',['FR-01 — Select an active store',['../md_docs_2development_2requirements.html#autotoc_md27',1,'']]],
+  ['—_20show_20categories_17',['FR-09 — Show categories',['../md_docs_2development_2requirements.html#autotoc_md37',1,'']]],
+  ['—_20show_20direction_20and_20receipts_18',['FR-15 — Show direction and receipts',['../md_docs_2development_2requirements.html#autotoc_md44',1,'']]],
+  ['—_20show_20store_20and_20employee_20context_20in_20the_20banner_19',['FR-20 — Show store and employee context in the banner',['../md_docs_2development_2requirements.html#autotoc_md50',1,'']]],
+  ['—_20show_20the_20manager_20overview_20',['FR-14 — Show the manager overview',['../md_docs_2development_2requirements.html#autotoc_md43',1,'']]],
+  ['—_20show_20useful_20transaction_20dates_20in_20the_20overview_21',['FR-22 — Show useful transaction dates in the overview',['../md_docs_2development_2requirements.html#autotoc_md52',1,'']]],
+  ['—_20sign_20out_20and_20navigate_22',['FR-04 — Sign out and navigate',['../md_docs_2development_2requirements.html#autotoc_md30',1,'']]],
+  ['—_20validate_20amounts_23',['FR-10 — Validate amounts',['../md_docs_2development_2requirements.html#autotoc_md38',1,'']]]
+];
