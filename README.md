@@ -23,8 +23,9 @@ See the [Firestore prototype setup](docs/backend/firebase.md) for staff sign-in 
 
 ## Development
 
-Use Node.js 24 or newer. Install the dependencies recorded in the lockfile with `npm ci`, then start the
-application with `npm start`.
+Use Node.js 24.15 or newer within the 24.x line, or Node.js 26+. Install the
+dependencies recorded in the lockfile with `npm ci`, then start the application
+with `npm start`.
 
 Run `npm run typecheck` to check TypeScript without generating files, and
 `npm run lint` to check for common code problems. Run `npm test` for the routing, analytics,
@@ -33,6 +34,9 @@ transaction history, and credit service tests. Use `npm run package` to build th
 Use `npm run lint:fix` to apply available automatic lint fixes, then review the diff.
 See [linting and code checks](docs/development/linting.md) for what each check does,
 how ESLint is configured, and why the lint tools use TypeScript 6.0.
+
+See [dependency security maintenance](docs/development/dependency-security.md) for the
+current audit limitations, the build-tool override, and how to update dependencies safely.
 
 ## Repository structure
 
