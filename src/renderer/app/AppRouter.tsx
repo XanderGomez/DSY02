@@ -15,6 +15,7 @@ import type { Management } from '../../backend/storage/firestore/management';
 import type { Firestore } from 'firebase/firestore';
 import TradeInPage from '../features/trades/TradeInPage';
 import TradeOutPage from '../features/trades/TradeOutPage';
+import { countCategoryTrades } from '../features/trades/tradeCategories';
 import { authorizeRoute, isManagerRoute, backDestination, parseRoute, routePath, type Route } from './routes';
 import type { StaffProfile, StoreLocation, TradeCategory } from '../../shared/contracts/staff';
 
@@ -96,12 +97,13 @@ export default function AppRouter({ store, credit, employee, snapshot, logout, d
   } else if (route.page === 'manager') {
     content = <ManagerPage trades={trades} />;
   } else if (selectedCustomer && 'customerId' in route) {
+    const categoryTradeCounts = countCategoryTrades(transactions, categories);
     const submit = async (kind: TradeRequest['kind'], fields: TradeFields) => {
       await credit.recordTrade({ ...fields, kind, customerId: selectedCustomer.id, store: store.name, storeId: store.id, employee: employee.name, employeeId: employee.id });
       navigate({ page: 'account', customerId: selectedCustomer.id });
     };
-    if (route.page === 'trade-in') content = <TradeInPage categories={categories.filter((category) => category.active)} onSubmit={(fields) => submit('Trade in', fields)} key={selectedCustomer.id} customer={selectedCustomer} />;
-    else if (route.page === 'trade-out') content = <TradeOutPage categories={categories.filter((category) => category.active)} onSubmit={(fields) => submit('Trade out', fields)} key={selectedCustomer.id} customer={selectedCustomer} />;
+    if (route.page === 'trade-in') content = <TradeInPage categories={categories.filter((category) => category.active)} categoryTradeCounts={categoryTradeCounts.in} onSubmit={(fields) => submit('Trade in', fields)} key={selectedCustomer.id} customer={selectedCustomer} />;
+    else if (route.page === 'trade-out') content = <TradeOutPage categories={categories.filter((category) => category.active)} categoryTradeCounts={categoryTradeCounts.out} onSubmit={(fields) => submit('Trade out', fields)} key={selectedCustomer.id} customer={selectedCustomer} />;
     else content = (
       <CustomerAccount customer={selectedCustomer} trades={trades.filter((trade) => trade.customerId === selectedCustomer.id)}
         onTradeIn={() => navigate({ page: 'trade-in', customerId: selectedCustomer.id })}
