@@ -6,7 +6,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import TradeAccountContext, { type TradePageProps } from './TradeAccountContext';
 import AmountInput from './AmountInput';
-import { type CategoryTradeCounts } from './tradeCategories';
+import { rankTradeCategories, type CategoryTradeCounts } from './tradeCategories';
 
 const fieldClass = 'mt-2 block w-full rounded-md border border-emerald-200 bg-white px-3 py-3 text-sm outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20';
 const buttonClass = 'rounded-md bg-emerald-800 px-4 py-2.5 text-sm font-medium text-white hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800';
@@ -27,11 +27,14 @@ function filterClass(selected: boolean) {
 export default function TradeInPage({ customer, onSubmit, categories, categoryTradeCounts = {} }: TradePageProps & { categoryTradeCounts?: CategoryTradeCounts }) {
   const [category, setCategory] = useState('');
   const [showMoreCategories, setShowMoreCategories] = useState(false);
+  const [categoryQuery, setCategoryQuery] = useState('');
   // Each page receives counts for its own trade direction only.
-  const rankedCategories = [...categories].sort((a, b) => (categoryTradeCounts[b.id] ?? 0) - (categoryTradeCounts[a.id] ?? 0) || a.order - b.order);
+  const rankedCategories = rankTradeCategories(categories, categoryTradeCounts);
   const selectedCategory = categories.find((entry) => entry.id === category);
   const topCategories = rankedCategories.slice(0, 3);
   const moreCategories = rankedCategories.slice(3);
+  const categoryTerm = categoryQuery.trim().toLowerCase();
+  const filteredCategories = moreCategories.filter((entry) => entry.name.toLowerCase().includes(categoryTerm));
   const [itemName, setItemName] = useState('');
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState('');
@@ -74,6 +77,7 @@ export default function TradeInPage({ customer, onSubmit, categories, categoryTr
   function resetForm() {
     setCategory('');
     setShowMoreCategories(false);
+    setCategoryQuery('');
     setItemName('');
     setDescription('');
     setAmount('');
@@ -97,11 +101,14 @@ export default function TradeInPage({ customer, onSubmit, categories, categoryTr
             </div>
             <button type="button" className="mt-2 rounded px-2 py-2 text-sm font-medium text-emerald-800 hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-2" aria-expanded={showMoreCategories} aria-controls="more-trade-in-categories" onClick={() => setShowMoreCategories((current) => !current)}>{showMoreCategories ? 'Show less' : 'Show more'}</button>
             <div id="more-trade-in-categories" hidden={!showMoreCategories}>
+              <label className="mt-2 block text-sm font-medium text-emerald-950" htmlFor="trade-in-category-search">Filter more categories</label>
+              <input id="trade-in-category-search" className={fieldClass} type="search" placeholder="Type a category name" value={categoryQuery} onChange={(event) => setCategoryQuery(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') event.preventDefault(); }} />
               <div className="mt-2 grid gap-2 sm:grid-cols-3">
-                {moreCategories.map((value) => <button type="button" key={value.id} className={filterClass(category === value.id)} aria-pressed={category === value.id} onClick={() => { setCategory(value.id); clearSelection(); }}>{value.name}</button>)}
+                {filteredCategories.map((value) => <button type="button" key={value.id} className={filterClass(category === value.id)} aria-pressed={category === value.id} onClick={() => { setCategory(value.id); clearSelection(); }}>{value.name}</button>)}
               </div>
+              <p role="status" className="mt-2 text-sm text-stone-600">{filteredCategories.length === 0 ? 'No matching categories.' : categoryTerm ? `${filteredCategories.length} matching ${filteredCategories.length === 1 ? 'category' : 'categories'}` : ''}</p>
             </div>
-            {!showMoreCategories && moreCategories.some((entry) => entry.id === category) && <p className="mt-2 text-sm text-emerald-900">Selected: {selectedCategory?.name}</p>}
+            {moreCategories.some((entry) => entry.id === category) && (!showMoreCategories || !filteredCategories.some((entry) => entry.id === category)) && <p className="mt-2 text-sm text-emerald-900">Selected: {selectedCategory?.name}</p>}
           </fieldset>
           <label className="mt-6 block text-sm font-medium text-emerald-950" htmlFor="trade-in-item-name">Item name <span className="text-red-700">*</span></label>
           <input id="trade-in-item-name" className={fieldClass} required maxLength={200} placeholder="Enter the item being traded in" value={itemName} onChange={(event) => { setItemName(event.target.value); clearSelection(); }} />
