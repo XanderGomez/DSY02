@@ -1,3 +1,8 @@
+/**
+ * @file storeLocations.ts
+ * @brief Source module for shared functionality.
+ */
+
 import type { StoreLocation } from './contracts/staff';
 
 export const north = { id: 'north', name: 'North Location', address: '2311 N. 90th St., Omaha, NE 68134', phone: '(402) 399-9141' };

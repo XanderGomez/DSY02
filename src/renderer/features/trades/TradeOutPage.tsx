@@ -1,7 +1,12 @@
+/**
+ * @file TradeOutPage.tsx
+ * @brief Source module for trades functionality.
+ */
+
 import { useRef, useState, type FormEvent } from 'react';
 import TradeAccountContext, { type TradePageProps } from './TradeAccountContext';
 import AmountInput from './AmountInput';
-import { type CategoryTradeCounts } from './tradeCategories';
+import { rankTradeCategories, type CategoryTradeCounts } from './tradeCategories';
 
 const fieldClass = 'mt-2 block w-full rounded-md border border-emerald-200 bg-white px-3 py-3 text-sm outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20';
 const buttonClass = 'rounded-md bg-emerald-800 px-4 py-2.5 text-sm font-medium text-white hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800';
@@ -9,14 +14,22 @@ function filterClass(selected: boolean) {
   return `min-h-11 rounded-md border px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${selected ? 'border-emerald-800 bg-emerald-800 text-white' : 'border-emerald-200 bg-white text-emerald-950 hover:bg-emerald-100'}`;
 }
 
+/**
+ * TradeOutPage provides a React UI component.
+ * @param props Input values and callbacks; see the function signature.
+ * @return The rendered React element.
+ */
 export default function TradeOutPage({ customer, onSubmit, categories, categoryTradeCounts = {} }: TradePageProps & { categoryTradeCounts?: CategoryTradeCounts }) {
   const [category, setCategory] = useState('');
   const [showMoreCategories, setShowMoreCategories] = useState(false);
+  const [categoryQuery, setCategoryQuery] = useState('');
   // Each page receives counts for its own trade direction only.
-  const rankedCategories = [...categories].sort((a, b) => (categoryTradeCounts[b.id] ?? 0) - (categoryTradeCounts[a.id] ?? 0) || a.order - b.order);
+  const rankedCategories = rankTradeCategories(categories, categoryTradeCounts);
   const selectedCategory = categories.find((entry) => entry.id === category);
   const topCategories = rankedCategories.slice(0, 3);
   const moreCategories = rankedCategories.slice(3);
+  const categoryTerm = categoryQuery.trim().toLowerCase();
+  const filteredCategories = moreCategories.filter((entry) => entry.name.toLowerCase().includes(categoryTerm));
   const [itemName, setItemName] = useState('');
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState('');
@@ -24,10 +37,19 @@ export default function TradeOutPage({ customer, onSubmit, categories, categoryT
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const submitted = useRef(false);
+/**
+ * @brief clearSelection provides the implementation of this operation.
+ * @return The operation result or a resolved UI element.
+ */
   function clearSelection() {
     setError('');
   }
 
+/**
+ * @brief submitTrade provides the implementation of this operation.
+ * @param event Input value or dependency used by submitTrade.
+ * @return The operation result or a resolved UI element.
+ */
   async function submitTrade(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitted.current) return;
@@ -43,9 +65,14 @@ export default function TradeOutPage({ customer, onSubmit, categories, categoryT
     }
   }
 
+/**
+ * @brief resetForm provides the implementation of this operation.
+ * @return The operation result or a resolved UI element.
+ */
   function resetForm() {
     setCategory('');
     setShowMoreCategories(false);
+    setCategoryQuery('');
     setItemName('');
     setDescription('');
     setAmount('');
@@ -69,11 +96,14 @@ export default function TradeOutPage({ customer, onSubmit, categories, categoryT
             </div>
             <button type="button" className="mt-2 rounded px-2 py-2 text-sm font-medium text-emerald-800 hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-2" aria-expanded={showMoreCategories} aria-controls="more-trade-out-categories" onClick={() => setShowMoreCategories((current) => !current)}>{showMoreCategories ? 'Show less' : 'Show more'}</button>
             <div id="more-trade-out-categories" hidden={!showMoreCategories}>
+              <label className="mt-2 block text-sm font-medium text-emerald-950" htmlFor="trade-out-category-search">Filter more categories</label>
+              <input id="trade-out-category-search" className={fieldClass} type="search" placeholder="Type a category name" value={categoryQuery} onChange={(event) => setCategoryQuery(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') event.preventDefault(); }} />
               <div className="mt-2 grid gap-2 sm:grid-cols-3">
-                {moreCategories.map((value) => <button type="button" key={value.id} className={filterClass(category === value.id)} aria-pressed={category === value.id} onClick={() => { setCategory(value.id); clearSelection(); }}>{value.name}</button>)}
+                {filteredCategories.map((value) => <button type="button" key={value.id} className={filterClass(category === value.id)} aria-pressed={category === value.id} onClick={() => { setCategory(value.id); clearSelection(); }}>{value.name}</button>)}
               </div>
+              <p role="status" className="mt-2 text-sm text-stone-600">{filteredCategories.length === 0 ? 'No matching categories.' : categoryTerm ? `${filteredCategories.length} matching ${filteredCategories.length === 1 ? 'category' : 'categories'}` : ''}</p>
             </div>
-            {!showMoreCategories && moreCategories.some((entry) => entry.id === category) && <p className="mt-2 text-sm text-emerald-900">Selected: {selectedCategory?.name}</p>}
+            {moreCategories.some((entry) => entry.id === category) && (!showMoreCategories || !filteredCategories.some((entry) => entry.id === category)) && <p className="mt-2 text-sm text-emerald-900">Selected: {selectedCategory?.name}</p>}
           </fieldset>
           <label className="mt-6 block text-sm font-medium text-emerald-950" htmlFor="trade-item-name">Item name <span className="text-red-700">*</span></label>
           <input id="trade-item-name" className={fieldClass} required maxLength={200} placeholder="Enter the item being traded out" value={itemName} onChange={(event) => { setItemName(event.target.value); clearSelection(); }} />

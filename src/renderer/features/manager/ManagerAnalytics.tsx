@@ -1,3 +1,8 @@
+/**
+ * @file ManagerAnalytics.tsx
+ * @brief Source module for manager functionality.
+ */
+
 import { useState } from 'react';
 import { dimensionKey, filterTrades, summarize, type Filters } from './analytics';
 import type { StoreLocation, TradeCategory } from '../../../shared/contracts/staff';
@@ -8,6 +13,12 @@ const money = (value: number) => new Intl.NumberFormat('en-US', { style: 'curren
 const field = 'mt-1 w-full rounded-lg border border-emerald-200 bg-white px-3 py-2 text-sm focus:outline-emerald-700';
 const panel = 'rounded-xl border border-emerald-200 bg-white p-5';
 
+/**
+ * @brief Breakdown performs a documented application operation.
+ * @param rows Input value used or supplied to Breakdown.
+ * @param onSelect Input value used or supplied to Breakdown.
+ * @return The operation-specific result, UI output, or no value as defined by the signature.
+ */
 function Breakdown({ title, rows, onSelect }: { title: string; rows: { id: string; label: string; value: number; count: number }[]; onSelect: (id: string) => void }) {
   const max = Math.max(...rows.map((r) => r.value), 1);
   return <section className={panel}><h2 className="font-semibold text-emerald-950">{title}</h2>
@@ -19,6 +30,11 @@ function Breakdown({ title, rows, onSelect }: { title: string; rows: { id: strin
   </section>;
 }
 
+/**
+ * ManagerAnalytics provides an application operation.
+ * @param props Input values and callbacks; see the function signature.
+ * @return The operation result.
+ */
 export default function ManagerAnalytics({ trades, stores, categories }: { trades: Trade[]; stores: StoreLocation[]; categories: TradeCategory[] }) {
   const dates = trades.map((t) => t.date).sort();
   const defaults: Filters = { start: dates.at(0) ?? '', end: dates.at(-1) ?? '', store: '', employee: '', kind: '', category: '' };

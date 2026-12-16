@@ -1,3 +1,8 @@
+/**
+ * @file AppRouter.tsx
+ * @brief Hash routing and page composition for signed-in employees.
+ */
+
 import { useEffect, useState, type ReactNode } from 'react';
 import CustomerSearch from '../features/customers/CustomerSearch';
 import AppHeader from '../components/AppHeader';
@@ -10,6 +15,7 @@ import type { Management } from '../../backend/storage/firestore/management';
 import type { Firestore } from 'firebase/firestore';
 import TradeInPage from '../features/trades/TradeInPage';
 import TradeOutPage from '../features/trades/TradeOutPage';
+import { countCategoryTrades } from '../features/trades/tradeCategories';
 import { authorizeRoute, isManagerRoute, backDestination, parseRoute, routePath, type Route } from './routes';
 import type { StaffProfile, StoreLocation, TradeCategory } from '../../shared/contracts/staff';
 
@@ -28,6 +34,16 @@ type RouterProps = {
   logout: () => void;
 };
 
+/**
+ * Renders the route-selected application page and shared navigation header.
+ * @param props Store, employee, snapshot, storage, and navigation dependencies.
+ * @return The active route's React UI.
+ */
+/**
+ * AppRouter provides a React UI component.
+ * @param props Input values and callbacks; see the function signature.
+ * @return The rendered React element.
+ */
 export default function AppRouter({ store, credit, employee, snapshot, logout, db, management, stores, categories }: RouterProps) {
   const [hash, setHash] = useState(() => window.location.hash);
   const { customers, transactions } = snapshot;
@@ -41,6 +57,11 @@ export default function AppRouter({ store, credit, employee, snapshot, logout, d
     ? { page: 'search' } : requestedRoute, employee.role);
   const path = routePath(route);
 
+/**
+ * @brief navigate provides the implementation of this operation.
+ * @param next Input value or dependency used by navigate.
+ * @return The operation result or a resolved UI element.
+ */
   function navigate(next: Route) {
     window.location.hash = routePath(next);
     setHash(window.location.hash);
@@ -76,12 +97,13 @@ export default function AppRouter({ store, credit, employee, snapshot, logout, d
   } else if (route.page === 'manager') {
     content = <ManagerPage trades={trades} />;
   } else if (selectedCustomer && 'customerId' in route) {
+    const categoryTradeCounts = countCategoryTrades(transactions, categories);
     const submit = async (kind: TradeRequest['kind'], fields: TradeFields) => {
       await credit.recordTrade({ ...fields, kind, customerId: selectedCustomer.id, store: store.name, storeId: store.id, employee: employee.name, employeeId: employee.id });
       navigate({ page: 'account', customerId: selectedCustomer.id });
     };
-    if (route.page === 'trade-in') content = <TradeInPage categories={categories.filter((category) => category.active)} onSubmit={(fields) => submit('Trade in', fields)} key={selectedCustomer.id} customer={selectedCustomer} />;
-    else if (route.page === 'trade-out') content = <TradeOutPage categories={categories.filter((category) => category.active)} onSubmit={(fields) => submit('Trade out', fields)} key={selectedCustomer.id} customer={selectedCustomer} />;
+    if (route.page === 'trade-in') content = <TradeInPage categories={categories.filter((category) => category.active)} categoryTradeCounts={categoryTradeCounts.in} onSubmit={(fields) => submit('Trade in', fields)} key={selectedCustomer.id} customer={selectedCustomer} />;
+    else if (route.page === 'trade-out') content = <TradeOutPage categories={categories.filter((category) => category.active)} categoryTradeCounts={categoryTradeCounts.out} onSubmit={(fields) => submit('Trade out', fields)} key={selectedCustomer.id} customer={selectedCustomer} />;
     else content = (
       <CustomerAccount customer={selectedCustomer} trades={trades.filter((trade) => trade.customerId === selectedCustomer.id)}
         onTradeIn={() => navigate({ page: 'trade-in', customerId: selectedCustomer.id })}

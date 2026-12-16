@@ -1,9 +1,20 @@
+/**
+ * @file CustomerAccount.tsx
+ * @brief Source module for customers functionality.
+ */
+
 import type { Customer } from '../../../shared/contracts/credit';
 
 import type { Trade } from '../transactions/transactions';
 
+/**
+ * @brief Public data contract: CustomerAccountDetails.
+ */
 export type CustomerAccountDetails = Customer;
 
+/**
+ * @brief Public data contract: CustomerAccountProps.
+ */
 export type CustomerAccountProps = {
   customer: CustomerAccountDetails;
   trades: Trade[];
@@ -16,6 +27,10 @@ const currencyFormatter = new Intl.NumberFormat('en-US', {
   currency: 'USD',
 });
 
+/**
+ * @brief TradeIcon provides the implementation of this operation.
+ * @return The operation result or a resolved UI element.
+ */
 function TradeIcon({ direction }: { direction: 'in' | 'out' }) {
   return (
     <svg

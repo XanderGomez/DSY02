@@ -1,7 +1,17 @@
+/**
+ * @file client.ts
+ * @brief Source module for firestore functionality.
+ */
+
 import { initializeApp } from 'firebase/app';
 import { initializeAuth, inMemoryPersistence } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 
+/**
+ * initializeCloud provides an application operation.
+ * @param props Input values and callbacks; see the function signature.
+ * @return The operation result.
+ */
 export function initializeCloud() {
   const options = {
     apiKey: import.meta.env.VITE_FIREBASE_API_KEY,

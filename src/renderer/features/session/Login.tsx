@@ -1,6 +1,15 @@
+/**
+ * @file Login.tsx
+ * @brief Source module for session functionality.
+ */
+
 import { useState, type FormEvent } from 'react';
 import { signInWithEmailAndPassword, type Auth } from 'firebase/auth';
 
+/**
+ * @brief LockIcon performs a documented application operation.
+ * @return The operation-specific result, UI output, or no value as defined by the signature.
+ */
 function LockIcon() {
   return (
     <svg aria-hidden="true" className="size-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -10,6 +19,11 @@ function LockIcon() {
   );
 }
 
+/**
+ * Login provides a React UI component.
+ * @param props Input values and callbacks; see the function signature.
+ * @return The rendered React element.
+ */
 export default function Login({ auth }: { auth: Auth }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -17,6 +31,11 @@ export default function Login({ auth }: { auth: Auth }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const loginEmail = email.trim();
+/**
+ * @brief submit performs a documented application operation.
+ * @param event Input value used or supplied to submit.
+ * @return The operation-specific result, UI output, or no value as defined by the signature.
+ */
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy || !loginEmail || !password) return;

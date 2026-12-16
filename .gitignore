@@ -91,6 +91,7 @@ dist/
 
 # Electron-Forge
 out/
+docs/api/
 
 .env.local
 firebase-debug*.log

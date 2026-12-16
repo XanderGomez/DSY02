@@ -1,3 +1,8 @@
+/**
+ * @file main.ts
+ * @brief Source module for main functionality.
+ */
+
 import { app, BrowserWindow, Menu } from 'electron';
 import path from 'node:path';
 import started from 'electron-squirrel-startup';

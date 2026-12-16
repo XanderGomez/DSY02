@@ -1,3 +1,8 @@
+/**
+ * @file EmployeePicker.tsx
+ * @brief Source module for session functionality.
+ */
+
 import { useEffect, useId, useRef, useState } from 'react';
 import type { Employee } from '../../../shared/contracts/staff';
 import { searchEmployees } from './employeeSearch';
@@ -8,6 +13,11 @@ type EmployeePickerProps = {
   onChange: (employee: Employee | undefined) => void;
 };
 
+/**
+ * EmployeePicker provides a React UI component.
+ * @param props Input values and callbacks; see the function signature.
+ * @return The rendered React element.
+ */
 export default function EmployeePicker({ employees, value, onChange }: EmployeePickerProps) {
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -22,6 +32,11 @@ export default function EmployeePicker({ employees, value, onChange }: EmployeeP
     if (activeOption) activeOptionRef.current?.scrollIntoView({ block: 'nearest' });
   }, [activeOption]);
 
+/**
+ * @brief selectEmployee provides the implementation of this operation.
+ * @param employee Input value or dependency used by selectEmployee.
+ * @return The operation result or a resolved UI element.
+ */
   function selectEmployee(employee: Employee) {
     setQuery('');
     setOpen(false);

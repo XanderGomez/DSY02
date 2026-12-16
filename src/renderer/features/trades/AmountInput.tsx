@@ -1,3 +1,8 @@
+/**
+ * @file AmountInput.tsx
+ * @brief Source module for trades functionality.
+ */
+
 type AmountInputProps = {
   id: string;
   describedBy: string;
@@ -5,6 +10,11 @@ type AmountInputProps = {
   onChange: (value: string) => void;
 };
 
+/**
+ * AmountInput provides a React UI component.
+ * @param props Input values and callbacks; see the function signature.
+ * @return The rendered React element.
+ */
 export default function AmountInput({ id, describedBy, value, onChange }: AmountInputProps) {
   return (
     <div className="relative mt-2 max-w-xs">

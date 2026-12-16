@@ -8,7 +8,7 @@ const typescriptFiles = ['**/*.{ts,tsx}'];
 
 export default [
   // Ignore generated output everywhere, including future backend build folders.
-  { ignores: ['**/node_modules/**', '**/.vite/**', '**/dist/**', '**/out/**', '**/coverage/**'] },
+  { ignores: ['**/node_modules/**', '**/.vite/**', '**/dist/**', '**/out/**', '**/coverage/**', '**/docs/api/**'] },
   {
     ...js.configs.recommended,
     files: ['**/*.{js,mjs,cjs,ts,tsx}'],
