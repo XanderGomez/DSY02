@@ -1,9 +1,9 @@
 # Functional Requirements — Game Store Credit System
 
-**Project:** Dragon's Lair store credit application  
-**Status:** Working requirements and implementation review  
-**Code baseline:** `main` at `51a9917`  
-**Last reviewed:** December 8, 2026
+**Project:** Dragon's Lair store credit application
+**Status:** Working requirements and implementation review
+**Code baseline:** current source; historical issue review retained in section 9
+**Last reviewed:** December 16, 2026
 
 ## 1. Purpose and status
 
@@ -83,9 +83,9 @@ GitHub issue state and implementation status are separate: a closed issue record
 
 ### FR-09 — Show categories
 
-**Status: Partial.** Forms show active Firestore categories with the first three prominent and the rest behind Show more. A selected category remains identified after collapsing the list. Forms support direction-specific completed-trade counts for ranking, but the router does not currently supply those counts, so normal operation uses manager-defined display order.
+**Status: Implemented.** Forms rank active categories by completed-trade count separately for trade in and trade out. The top three remain prominent; the rest appear under Show more. Ties use manager-defined order. Historical receipts without category IDs count toward a matching current name when available. A selected category remains identified when collapsed or filtered out.
 
-**Acceptance:** Archived categories are unavailable for new trades. All active categories remain selectable. Live count ranking remains future work if needed.
+**Acceptance:** Archived categories are unavailable for new trades. Each direction shows its three most-used available categories, using catalog order when no history exists. All active categories remain selectable.
 
 ### FR-10 — Validate amounts
 
@@ -171,21 +171,20 @@ GitHub issue state and implementation status are separate: a closed issue record
 
 ### FR-23 — Search available categories
 
-**Status: Partial.** Staff can expand the category list but cannot filter it by typing. [Issue #76](https://github.com/XanderGomez/DSY02/issues/76) remains open and requests a search field that filters category choices.
+**Status: Implemented.** Show more exposes a filter that narrows the additional category names while typing, ignoring capitalization and surrounding spaces. The top three remain visible. The filter does not discard a selected category. This implements the behavior requested in [issue #76](https://github.com/XanderGomez/DSY02/issues/76); issue status is tracked separately.
 
-**Acceptance target:** Typing part of a category name narrows the visible choices without discarding a selected category.
+**Acceptance:** Typing part of a category name narrows additional choices; no matches produces a message. Clear form resets both the selection and filter.
 
 ## 8. Current boundaries and open decisions
 
 - **Prototype setup:** A Firebase project, current Firestore rules, and the documented migration are required. The app does not support offline work. See the [Firebase guide](../backend/firebase.md).
 - **Customer uniqueness:** Phone duplicate detection is client-side among loaded accounts. Decide whether server-enforced uniqueness and account merge/correction are required.
-- **Category ranking:** Live trade counts are not connected to the forms; manager-defined order controls normal display.
 - **Trade corrections:** There is no reversal, refund, or editing workflow for completed receipts. Define who may correct mistakes and how the audit trail should work.
 - **Credit policy:** The current rule prevents a negative balance and shares credit across stores. Confirm limits, partial redemption, and any sponsor-specific exceptions.
 - **Reporting policy:** Confirm store timezone, week boundaries, record retention, and whether history needs pagination or more filters as records grow.
 - **Account recovery:** Managers can request password-reset emails. Long-term ownership of recovery and production setup still needs confirmation.
 - **Staff removal:** Managers can deactivate staff but cannot delete their Authentication accounts from this screen. This preserves historical receipt attribution. The older request to delete users in issue #64 is only partly represented by the current implementation.
-- **Demo walkthrough:** The Firebase guide includes a two-store issue-and-redeem verification flow, but the README does not contain the complete repeatable trade-in, redemption, and rejected-redemption walkthrough requested by issue #62.
+- **Demo walkthrough:** The [sponsor guide](../sponsor-guide.md), linked from the README, provides a repeatable issue, redeem, and rejected-redemption check.
 - **Integrations:** Printing or exporting receipts, automatic POS integration, inventory updates, and customer self-service are outside the current app.
 
 ## 9. Closed-issue traceability
@@ -198,9 +197,9 @@ The repository had 41 closed issues when reviewed on December 8, 2026. The funct
 | [#38](https://github.com/XanderGomez/DSY02/issues/38), [#50](https://github.com/XanderGomez/DSY02/issues/50), [#70](https://github.com/XanderGomez/DSY02/issues/70) | FR-04 and FR-20: store/employee banner and return to login after logout. |
 | [#15](https://github.com/XanderGomez/DSY02/issues/15), [#17](https://github.com/XanderGomez/DSY02/issues/17), [#20](https://github.com/XanderGomez/DSY02/issues/20) | FR-05–07 and FR-18: account viewing, employee workspace, and account creation. Issue #20 does not specify which kind of user; the current app supports customer creation and manager-created staff. |
 | [#16](https://github.com/XanderGomez/DSY02/issues/16), [#18](https://github.com/XanderGomez/DSY02/issues/18), [#36](https://github.com/XanderGomez/DSY02/issues/36), [#60](https://github.com/XanderGomez/DSY02/issues/60), [#61](https://github.com/XanderGomez/DSY02/issues/61), [#71](https://github.com/XanderGomez/DSY02/issues/71) | FR-08, FR-10–13: trade forms, POS reference, amount input, issuing credit, and balance-limited redemption. The balance limit still needs sponsor confirmation. |
-| [#33](https://github.com/XanderGomez/DSY02/issues/33), [#34](https://github.com/XanderGomez/DSY02/issues/34), [#35](https://github.com/XanderGomez/DSY02/issues/35) | FR-09 and FR-21: prominent broad categories with no subcategories. Issue #33 asks for most-traded ranking; live counts are not wired into the current forms. |
+| [#33](https://github.com/XanderGomez/DSY02/issues/33), [#34](https://github.com/XanderGomez/DSY02/issues/34), [#35](https://github.com/XanderGomez/DSY02/issues/35) | FR-09 and FR-21: prominent broad categories with no subcategories. The forms now receive direction-specific completed-trade counts for ranking. |
 | [#19](https://github.com/XanderGomez/DSY02/issues/19), [#25](https://github.com/XanderGomez/DSY02/issues/25), [#39](https://github.com/XanderGomez/DSY02/issues/39), [#45](https://github.com/XanderGomez/DSY02/issues/45), [#56](https://github.com/XanderGomez/DSY02/issues/56) | FR-14 and FR-17: manager overview, emphasized metrics, and separate detailed analytics. |
-| [#41](https://github.com/XanderGomez/DSY02/issues/41), [#42](https://github.com/XanderGomez/DSY02/issues/42), [#43](https://github.com/XanderGomez/DSY02/issues/43), [#62](https://github.com/XanderGomez/DSY02/issues/62), [#74](https://github.com/XanderGomez/DSY02/issues/74) | FR-15, FR-16, and FR-22: receipt details, category, signed credit direction, live history, and date/time display. The README walkthrough requested in #62 is still incomplete. |
+| [#41](https://github.com/XanderGomez/DSY02/issues/41), [#42](https://github.com/XanderGomez/DSY02/issues/42), [#43](https://github.com/XanderGomez/DSY02/issues/43), [#62](https://github.com/XanderGomez/DSY02/issues/62), [#74](https://github.com/XanderGomez/DSY02/issues/74) | FR-15, FR-16, and FR-22: receipt details, category, signed credit direction, live history, and date/time display. The README links the sponsor guide with the complete issue/redeem/rejection walkthrough. |
 | [#37](https://github.com/XanderGomez/DSY02/issues/37), [#40](https://github.com/XanderGomez/DSY02/issues/40), [#64](https://github.com/XanderGomez/DSY02/issues/64) | FR-18 and FR-19: manager staff/store administration. #64's deletion request is represented by deactivation, not account deletion. |
 | [#51](https://github.com/XanderGomez/DSY02/issues/51) | Superseded: the old employee name/ID picker search was replaced by Firebase email/password sign-in in FR-02. Employee ID search still exists for manager transaction filtering in FR-14. |
 
@@ -211,9 +210,9 @@ The remaining closed issues concern design, setup, and repository work rather th
 | Area | Current source |
 | --- | --- |
 | Overview and setup | [README](../../README.md), [Firebase guide](../backend/firebase.md), [backend structure](../backend/README.md) |
-| Authentication and routes | [CloudApp](../../src/CloudApp.tsx), [login](../../src/renderer/features/session/Login.tsx), [routes](../../src/renderer/app/routes.ts) |
-| Customer screens | [search and creation](../../src/renderer/features/customers/CustomerSearch.tsx), [account](../../src/renderer/features/customers/CustomerAccount.tsx) |
-| Trades and rules | [trade in](../../src/renderer/features/trades/TradeInPage.tsx), [trade out](../../src/renderer/features/trades/TradeOutPage.tsx), [credit service](../../src/backend/services/credit.ts), [balance rule](../../src/backend/domain/rules/credit.ts) |
-| Persistence and access | [Firestore credit store](../../src/backend/storage/firestore/creditStore.ts), [management service](../../src/backend/storage/firestore/management.ts), [Firestore rules](../../firestore.rules) |
-| Manager screens | [overview](../../src/renderer/features/manager/ManagerPage.tsx), [analytics](../../src/renderer/features/manager/ManagerAnalytics.tsx), [history](../../src/renderer/features/transactions/TransactionHistory.tsx), [management](../../src/renderer/features/manager/ManagementPage.tsx) |
-| Checks | [tests](../../tests), [package scripts](../../package.json) |
+| Authentication and routes | [CloudApp](https://github.com/XanderGomez/DSY02/blob/main/src/CloudApp.tsx), [login](https://github.com/XanderGomez/DSY02/blob/main/src/renderer/features/session/Login.tsx), [routes](https://github.com/XanderGomez/DSY02/blob/main/src/renderer/app/routes.ts) |
+| Customer screens | [search and creation](https://github.com/XanderGomez/DSY02/blob/main/src/renderer/features/customers/CustomerSearch.tsx), [account](https://github.com/XanderGomez/DSY02/blob/main/src/renderer/features/customers/CustomerAccount.tsx) |
+| Trades and rules | [trade in](https://github.com/XanderGomez/DSY02/blob/main/src/renderer/features/trades/TradeInPage.tsx), [trade out](https://github.com/XanderGomez/DSY02/blob/main/src/renderer/features/trades/TradeOutPage.tsx), [credit service](https://github.com/XanderGomez/DSY02/blob/main/src/backend/services/credit.ts), [balance rule](https://github.com/XanderGomez/DSY02/blob/main/src/backend/domain/rules/credit.ts) |
+| Persistence and access | [Firestore credit store](https://github.com/XanderGomez/DSY02/blob/main/src/backend/storage/firestore/creditStore.ts), [management service](https://github.com/XanderGomez/DSY02/blob/main/src/backend/storage/firestore/management.ts), [Firestore rules](https://github.com/XanderGomez/DSY02/blob/main/firestore.rules) |
+| Manager screens | [overview](https://github.com/XanderGomez/DSY02/blob/main/src/renderer/features/manager/ManagerPage.tsx), [analytics](https://github.com/XanderGomez/DSY02/blob/main/src/renderer/features/manager/ManagerAnalytics.tsx), [history](https://github.com/XanderGomez/DSY02/blob/main/src/renderer/features/transactions/TransactionHistory.tsx), [management](https://github.com/XanderGomez/DSY02/blob/main/src/renderer/features/manager/ManagementPage.tsx) |
+| Checks | [tests](https://github.com/XanderGomez/DSY02/tree/main/tests), [package scripts](https://github.com/XanderGomez/DSY02/blob/main/package.json) |

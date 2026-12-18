@@ -2,6 +2,8 @@
 
 The app uses Firebase Authentication and the default Cloud Firestore Standard database. It does not deploy Cloud Functions, use the Admin SDK inside the app, or require a billing account. All active employees can work at every active store, and all stores share the same customer balances and transaction ledger.
 
+For everyday use and handoff, start with the [sponsor and staff guide](../sponsor-guide.md). This page is for the developer or project owner configuring the service.
+
 ## Update the existing demo
 
 Do these steps before using this version. Old app builds cannot create new trades after the updated rules are published, because new receipts require store/category IDs. Update both workstations together.
@@ -55,11 +57,11 @@ The sponsor should own the Firebase project under an account they control. A dev
 
 8. Create `employeeIds/1001` (or that manager's chosen employee ID). Add the string field `uid` containing the same Authentication UID.
 9. Publish this repository's `firestore.rules` in the database Rules tab.
-10. With Node.js 24 or newer installed, run `npm ci`, then `npm start`. Sign in as the manager and click **Add starting stores and categories**. Edit store contact details and categories as needed.
+10. With Node.js 24.15+ within 24.x, or Node.js 26+, installed, run `npm ci`, then `npm start`. Sign in as the manager and click **Add starting stores and categories**. Edit store contact details and categories as needed.
 11. Add employees through **Manager → Manage employees, categories and stores → Employees**.
 12. For packaged installations, build with `npm run make` after setting the sponsor's environment values. Distribute the resulting installer from `out/make` to both workstations. Environment values are included at build time: changing an external `.env.local` beside an installed app does not reconfigure it. Rebuild if the Firebase project changes.
 
-There is no project ID hardcoded into the running application. The demo's data is not copied to a new project. The old `staff:sync` script is retained only as a legacy utility and is no longer part of startup or packaging.
+There is no project ID hardcoded into the running application. The demo's data is not copied to a new project. The obsolete employee-directory sync and picker have been removed; email/password sign-in is the supported flow.
 
 ## Everyday management inside the app
 

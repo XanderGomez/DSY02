@@ -16,7 +16,3 @@ export type StaffProfile = Employee & { uid: string; email: string; role: 'emplo
  * @brief Public data contract: TradeCategory.
  */
 export type TradeCategory = { id: string; name: string; active: boolean; order: number };
-/**
- * @brief Public data contract: StoreDirectory.
- */
-export type StoreDirectory = { stores: StoreLocation[]; employees: Employee[] };
