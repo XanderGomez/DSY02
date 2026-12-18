@@ -1,6 +1,0 @@
-<map id="initializeCloud" name="initializeCloud">
-<area shape="rect" id="Node000001" title="initializeCloud provides an application operation." alt="" coords="132,29,234,56"/>
-<area shape="poly" id="edge2_Node000001_Node000001" title=" " alt="" coords="205,14,198,10,183,8,169,10,161,14,160,20,163,30,158,28,154,21,157,11,167,5,183,3,200,5,210,15"/>
-<area shape="rect" id="Node000002" href="$_cloud_app_8tsx.html#aab6fa1c5f32b985be37f2dd209953e35" title="Initializes Firebase&#45;backed application state and renders the active route." alt="" coords="5,29,84,56"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="113,43,84,45,84,40,119,42"/>
-</map>

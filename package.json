@@ -2,7 +2,7 @@
   "name": "dsy02",
   "productName": "dsy02",
   "version": "1.0.0",
-  "description": "My Electron application description",
+  "description": "Dragon's Lair customer store-credit application",
   "main": ".vite/build/main.cjs",
   "private": true,
   "engines": {
@@ -10,8 +10,8 @@
   },
   "scripts": {
     "start": "electron-forge start",
-    "docs": "doxygen Doxyfile",
-    "staff:sync": "node scripts/sync-staff.mjs",
+    "docs": "node scripts/build-docs.mjs && node scripts/check-docs.mjs",
+    "docs:check": "node scripts/check-docs.mjs",
     "package": "electron-forge package",
     "make": "electron-forge make",
     "publish": "electron-forge publish",

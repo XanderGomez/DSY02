@@ -81,11 +81,6 @@ function StaffSession({ db, auth, uid, store, stores, onSelect }: CloudProps & {
  * Initializes Firebase-backed application state and renders the active route.
  * @return Root application React element.
  */
-/**
- * CloudApp provides a React UI component.
- * @param props Input values and callbacks; see the function signature.
- * @return The rendered React element.
- */
 export default function CloudApp() {
   const [storeId, setStoreId] = useState<string | null>(null);
   const [cloud, setCloud] = useState<CloudProps | null>(null);

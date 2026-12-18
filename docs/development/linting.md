@@ -12,7 +12,7 @@ behaves correctly or that a business requirement has been implemented.
 | `npm run lint` | Check source, configuration, and tests without modifying files. Errors or warnings cause a failing exit status. |
 | `npm run lint:fix` | Apply the automatic fixes provided by enabled lint rules, then report remaining problems. Review the diff afterward. |
 | `npm run typecheck` | Check TypeScript types, such as whether a function receives the right arguments. |
-| `npm test` | Execute the existing routing, analytics, and transaction history tests and compare actual results with expected results. |
+| `npm test` | Run routing, analytics, categories, transaction history, and credit-service checks; emulator tests need separate setup. |
 | `npm run package` | Build and package the Electron app, checking the production build pipeline. |
 
 For example, lint can report an unused customer variable or a misspelled import
@@ -41,29 +41,17 @@ This setup focuses on recommended correctness rules. It does not add a formatter
 React-specific rules, or TypeScript rules that require type information.
 Use `npm run typecheck` alongside linting.
 
-## What was wrong with the previous setup
+## Dependency compatibility
 
-The repository paired TypeScript 7.0.2 with TypeScript ESLint 8.71.1. That plugin
-explicitly rejects TypeScript 7 before checking any files: it expects the earlier
-TypeScript compiler API. Its supported TypeScript range is `>=4.8.4 <6.1.0`.
-The app could build even though the linter could not start.
+Keep TypeScript and its ESLint parser/plugin on compatible versions. The manifest
+uses TypeScript `~6.0.3` and TypeScript ESLint 8.x; the lockfile records the reviewed
+versions. Do not upgrade one major independently without checking compatibility
+and running all three validation commands.
 
-TypeScript is now constrained to `~6.0.3`, keeping updates within the compatible
-6.0 series. ESLint is upgraded from 8 to 10, and the TypeScript ESLint packages
-are updated together within their compatible 8.x series. The old import plugin
-is replaced with `eslint-plugin-import-x`, which supports ESLint 10 and preserves
-the recommended import checks. ESLint 8 and 9 are both past end of life.
-The lockfile records the installed dependency versions for reproducible installs.
-
-The old `.eslintrc.json` and `.eslintignore` are replaced by `eslint.config.mjs`.
-The old lint command selected only TypeScript files; the new command also checks
-JavaScript tests and the lint configuration itself. Warnings now fail the command
-so they are visible in automated checks as well as local output.
-
-When upgrading these packages later, check their compatibility together instead
-of independently selecting every latest major version. A newer TypeScript compiler
-can be used alongside a compatible compiler API in some setups, but this project
-currently uses one compatible TypeScript version for simplicity.
+ESLint uses `eslint.config.mjs`; no separate `.eslintignore` is needed. Add new
+generated directories to the flat configuration's ignore list as well as to Git's
+ignore file. See [dependency maintenance](dependency-security.md) for audit checks
+and the current build-tool exception.
 
 References: [TypeScript ESLint dependency versions](https://typescript-eslint.io/users/dependency-versions/),
 [ESLint configuration migration](https://eslint.org/docs/latest/use/configure/migration-guide),

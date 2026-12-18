@@ -39,11 +39,6 @@ type RouterProps = {
  * @param props Store, employee, snapshot, storage, and navigation dependencies.
  * @return The active route's React UI.
  */
-/**
- * AppRouter provides a React UI component.
- * @param props Input values and callbacks; see the function signature.
- * @return The rendered React element.
- */
 export default function AppRouter({ store, credit, employee, snapshot, logout, db, management, stores, categories }: RouterProps) {
   const [hash, setHash] = useState(() => window.location.hash);
   const { customers, transactions } = snapshot;
